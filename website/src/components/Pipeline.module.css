@@ -488,9 +488,7 @@
   padding: var(--lu-space-4);
   border-radius: var(--lu-radius-panel);
   color: var(--lu-ink);
-  transition:
-    transform var(--lu-dur-base) var(--lu-ease),
-    box-shadow var(--lu-dur-base) var(--lu-ease);
+  transition: box-shadow var(--lu-dur-base) var(--lu-ease);
 }
 
 /* The hover surface: a raised glass card with a sheen, faded in rather than
@@ -517,17 +515,12 @@
 }
 
 .step:hover {
-  transform: translateY(-3px);
   color: var(--lu-ink);
   text-decoration: none;
 }
 
 .step:hover::before {
   opacity: 1;
-}
-
-.step:active {
-  transform: translateY(-1px) scale(0.99);
 }
 
 .stepTitle {
@@ -638,9 +631,6 @@
     animation: none !important;
   }
 
-  .step,
-  .step:hover,
-  .step:active,
   .step:hover .stepArrow {
     transform: none;
   }
