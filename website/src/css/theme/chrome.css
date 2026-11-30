@@ -337,6 +337,14 @@ body,
     padding: var(--lu-space-8) 40px;
   }
 
+  /* The docs sheet takes the space beside the sidebar, margins included
+     (Infima's max-width doesn't count them, so the sheet overflowed). */
+  .main-wrapper main[class*='docMainContainer'] {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+  }
+
   .theme-doc-sidebar-menu {
     padding: var(--lu-space-2) var(--lu-space-2) var(--lu-space-6);
   }

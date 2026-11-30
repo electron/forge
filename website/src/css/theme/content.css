@@ -74,6 +74,33 @@
   color: var(--lu-ink-muted);
 }
 
+/* The table of contents gets a fixed 280px column; the text column takes
+   the rest (it is capped at 720px anyway). */
+@media (min-width: 997px) {
+  .row:has(> [class*='docItemCol_']) > .col--3 {
+    flex: 0 0 280px;
+    max-width: 280px;
+  }
+
+  .row > [class*='docItemCol_'] {
+    max-width: none !important;
+    min-width: 0;
+  }
+}
+
+/* Below 1200px a third column would squeeze the text, so the table of
+   contents moves into the page as the collapsible "On this page" that
+   phones get (Docusaurus always renders it and hides it with CSS). */
+@media (min-width: 997px) and (max-width: 1199px) {
+  .row:has(> [class*='docItemCol_']) > .col--3 {
+    display: none;
+  }
+
+  article .theme-doc-toc-mobile {
+    display: block;
+  }
+}
+
 /* Code in headings shows in the table of contents as plain text: a mono
    pill per line is hard to scan. */
 .table-of-contents code {

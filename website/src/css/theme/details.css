@@ -10,11 +10,6 @@
   color: var(--lu-ink-muted);
 }
 
-/* The table of contents drops its left rule. */
-:root {
-  --ifm-toc-border-color: transparent;
-}
-
 /* Code blocks: a title bar like Fiddle's editor tabs, the file name in mono
    beside a small file glyph, and a quiet floating copy button. */
 .theme-code-block [class*='codeBlockTitle'] {
