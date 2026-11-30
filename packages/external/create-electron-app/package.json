@@ -1,6 +1,6 @@
 {
   "name": "create-electron-app",
-  "version": "8.0.0-alpha.10",
+  "version": "8.0.1",
   "type": "module",
   "description": "Create Electron App",
   "repository": "https://github.com/electron/forge",
@@ -23,7 +23,6 @@
     "commander": "^11.1.0",
     "debug": "^4.3.1",
     "listr2": "^11.1.0",
-    "lodash-es": "^4.17.21",
     "semver": "^7.2.1"
   },
   "devDependencies": {
