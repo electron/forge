@@ -1,7 +1,18 @@
 import type * as Preset from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
 
+import fs from 'node:fs';
+import path from 'node:path';
+
 import lucentPrism from './src/prism/lucent';
+
+// The Forge release this site documents (all packages share one version).
+// The navbar links to its release notes; API source links (typedoc/source-links.mjs)
+// point at its tag.
+const forgeVersion: string = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '../lerna.json'), 'utf8'),
+).version;
+const releaseTag = `v${forgeVersion}`;
 
 // This site renders the Markdown/MDX content in `../docs` at the site root.
 // It is a standalone Yarn project (own lockfile) and not a monorepo workspace.
@@ -69,6 +80,51 @@ const config: Config = {
     ],
   ],
 
+  plugins: [
+    [
+      // Generates Markdown API reference from the packages' TypeScript sources
+      // into `./api` (gitignored) on every build, reusing the repo's
+      // typedoc.jsonc (entry points, external symbol links).
+      'docusaurus-plugin-typedoc',
+      {
+        id: 'api',
+        options: '../typedoc.jsonc',
+        plugin: [
+          path.resolve(__dirname, 'typedoc/source-links.mjs'),
+          path.resolve(__dirname, 'typedoc/declaration-preview.mjs'),
+          path.resolve(__dirname, 'typedoc/forge-theme.mjs'),
+          path.resolve(__dirname, 'typedoc/reexports.mjs'),
+          path.resolve(__dirname, 'typedoc/package-pages.mjs'),
+        ],
+        theme: 'forge',
+        out: './api',
+        // The docs preset renders `../docs`; this output belongs to the
+        // separate `api` docs instance below.
+        docsPath: './api',
+        entryFileName: 'index.md',
+        // /api/maker-zip/... rather than /api/@electron-forge/maker-zip/...
+        excludeScopesInPaths: true,
+        pageTitleTemplates: { index: 'API reference' },
+        readme: 'none',
+        mergeReadme: true,
+        hidePageHeader: true,
+        hideBreadcrumbs: true,
+        // Escape `<`, `{` etc. in TSDoc comments so MDX doesn't parse them.
+        sanitizeComments: true,
+        sidebar: { pretty: true },
+      },
+    ],
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'api',
+        path: 'api',
+        routeBasePath: 'api',
+        sidebarPath: './sidebars-api.ts',
+      },
+    ],
+  ],
+
   themes: [
     '@docusaurus/theme-mermaid',
     [
@@ -82,9 +138,14 @@ const config: Config = {
         docsDir: '../docs',
         highlightSearchTermsOnTargetPage: true,
         explicitSearchResultPath: true,
+        // API declaration blocks (src/theme/ApiDeclaration) repeat the
+        // members listed below them; index the prose instead.
+        ignoreCssSelectors: ['.api-declaration'],
       },
     ],
   ],
+
+  customFields: { forgeVersion },
 
   themeConfig: {
     // Lucent colours come from custom.css; these only set Mermaid's layout
@@ -109,14 +170,18 @@ const config: Config = {
           to: '/getting-started/',
           label: 'Docs',
           position: 'left',
-          // Every route but the homepage is a docs page.
-          activeBaseRegex: '^/.+',
+          // Every route but the homepage and the API reference is a docs page.
+          activeBaseRegex: '^/(?!api/).+',
         },
         {
-          // TODO: switch to packages.electronjs.org/forge/latest/ once the API
-          // docs move there (electron/forge#4385)
-          href: 'https://js.electronforge.io/',
+          to: '/api/',
           label: 'API',
+          position: 'left',
+          activeBaseRegex: '^/api/',
+        },
+        {
+          href: `https://github.com/electron/forge/releases/tag/${releaseTag}`,
+          label: releaseTag,
           position: 'right',
         },
         {
