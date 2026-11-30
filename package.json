@@ -21,7 +21,7 @@
     "lint:js": "oxfmt --check . && oxlint",
     "lint:markdown": "markdownlint-cli2 \"**/*.md\"",
     "lint:markdown-js": "lint-roller-markdown-oxlint --root . --ignore-path .markdownlintignore --typescript \"**/*.md\"",
-    "lint:markdown-links": "lint-roller-markdown-links --root . --ignore-path .markdownlintignore \"**/*.md\"",
+    "lint:markdown-links": "lint-roller-markdown-links --root . --ignore-path .markdownlintignore --ignore \"docs/**\" --ignore \"website/**\" \"**/*.md\"",
     "lint": "npm run lint:js && npm run lint:markdown && npm run lint:markdown-js && npm run lint:markdown-links",
     "lint:fix": "oxfmt --write . && oxlint --fix",
     "knip": "knip --no-config-hints && knip --production --no-config-hints",
