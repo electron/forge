@@ -67,6 +67,9 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
+      - name: Type-check website
+        run: yarn typecheck
+
       - name: Build website
         run: yarn build
 

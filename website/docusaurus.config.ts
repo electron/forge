@@ -32,7 +32,7 @@ const config: Config = {
   projectName: 'forge',
 
   onBrokenLinks: 'throw',
-  onBrokenAnchors: 'warn',
+  onBrokenAnchors: 'throw',
   favicon: 'img/favicon.svg',
   markdown: {
     mermaid: true,
