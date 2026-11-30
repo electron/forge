@@ -218,7 +218,7 @@ export function load(app) {
     if (page.model.kindOf(ReflectionKind.Project)) {
       page.contents = fs
         .readFileSync(path.join(import.meta.dirname, 'overview.md'), 'utf8')
-        .replace('{{FORGE_VERSION}}', VERSION);
+        .replace('%FORGE_VERSION%', VERSION);
       return;
     }
 

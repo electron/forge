@@ -5,7 +5,7 @@ sidebar_label: Overview
 
 # API reference
 
-Types, classes and functions of every `@electron-forge/*` package, generated from the Forge {{FORGE_VERSION}} source.
+Types, classes and functions of every `@electron-forge/*` package, generated from the Forge %FORGE_VERSION% source.
 
 ## Configuration
 

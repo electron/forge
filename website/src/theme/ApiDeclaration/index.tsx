@@ -1,7 +1,7 @@
 import Link from '@docusaurus/Link';
 import { usePrismTheme } from '@docusaurus/theme-common';
 import Container from '@theme/CodeBlock/Container';
-import clsx from 'clsx';
+import { clsx } from 'clsx';
 import type { CSSProperties, ReactNode } from 'react';
 
 import styles from './styles.module.css';

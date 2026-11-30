@@ -3,7 +3,7 @@ import Translate from '@docusaurus/Translate';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import type { Props } from '@theme/NotFound/Content';
 import ThemedImage from '@theme/ThemedImage';
-import clsx from 'clsx';
+import { clsx } from 'clsx';
 import React from 'react';
 
 import styles from './styles.module.css';
