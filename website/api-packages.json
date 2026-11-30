@@ -1,101 +1,78 @@
 {
-  "$comment": "Package catalog for the API reference: the config page each maker, publisher and plugin opens on in the sidebar (sidebars-api.ts), and the guide each links back to (typedoc/guide-links.mjs). Doc ids are relative to ./api.",
+  "$comment": "Package catalog for the API reference: the config page each maker, publisher and plugin opens on in the sidebar (sidebars-api.ts). Doc ids are relative to ./api.",
   "makers": {
     "maker-appx": {
-      "config": "maker-appx/interfaces/MakerAppXConfig",
-      "guide": "config/makers/appx.md"
+      "config": "maker-appx/interfaces/MakerAppXConfig"
     },
     "maker-deb": {
-      "config": "maker-deb/interfaces/MakerDebConfig",
-      "guide": "config/makers/deb.md"
+      "config": "maker-deb/interfaces/MakerDebConfig"
     },
     "maker-dmg": {
-      "config": "maker-dmg/interfaces/MakerDMGConfig",
-      "guide": "config/makers/dmg.mdx"
+      "config": "maker-dmg/interfaces/MakerDMGConfig"
     },
     "maker-flatpak": {
-      "config": "maker-flatpak/interfaces/MakerFlatpakConfig",
-      "guide": "config/makers/flatpak.md"
+      "config": "maker-flatpak/interfaces/MakerFlatpakConfig"
     },
     "maker-msix": {
-      "config": "maker-msix/interfaces/MakerMSIXConfig",
-      "guide": "config/makers/msix.md"
+      "config": "maker-msix/interfaces/MakerMSIXConfig"
     },
     "maker-pkg": {
-      "config": "maker-pkg/interfaces/MakerPKGConfig",
-      "guide": "config/makers/pkg.mdx"
+      "config": "maker-pkg/interfaces/MakerPKGConfig"
     },
     "maker-rpm": {
-      "config": "maker-rpm/interfaces/MakerRpmConfig",
-      "guide": "config/makers/rpm.md"
+      "config": "maker-rpm/interfaces/MakerRpmConfig"
     },
     "maker-snap": {
-      "config": "maker-snap/interfaces/MakerSnapConfig",
-      "guide": "config/makers/snapcraft.md"
+      "config": "maker-snap/interfaces/MakerSnapConfig"
     },
     "maker-squirrel": {
-      "config": "maker-squirrel/interfaces/MakerSquirrelConfig",
-      "guide": "config/makers/squirrel.windows.md"
+      "config": "maker-squirrel/interfaces/MakerSquirrelConfig"
     },
     "maker-wix": {
-      "config": "maker-wix/interfaces/MakerWixConfig",
-      "guide": "config/makers/wix-msi.md"
+      "config": "maker-wix/interfaces/MakerWixConfig"
     },
     "maker-zip": {
-      "config": "maker-zip/interfaces/MakerZIPConfig",
-      "guide": "config/makers/zip.md"
+      "config": "maker-zip/interfaces/MakerZIPConfig"
     }
   },
   "publishers": {
     "publisher-bitbucket": {
-      "config": "publisher-bitbucket/interfaces/PublisherBitbucketConfig",
-      "guide": "config/publishers/bitbucket.md"
+      "config": "publisher-bitbucket/interfaces/PublisherBitbucketConfig"
     },
     "publisher-electron-release-server": {
-      "config": "publisher-electron-release-server/interfaces/PublisherERSConfig",
-      "guide": "config/publishers/electron-release-server.md"
+      "config": "publisher-electron-release-server/interfaces/PublisherERSConfig"
     },
     "publisher-gcs": {
-      "config": "publisher-gcs/interfaces/PublisherGCSConfig",
-      "guide": "config/publishers/gcs.md"
+      "config": "publisher-gcs/interfaces/PublisherGCSConfig"
     },
     "publisher-github": {
-      "config": "publisher-github/interfaces/PublisherGitHubConfig",
-      "guide": "config/publishers/github.md"
+      "config": "publisher-github/interfaces/PublisherGitHubConfig"
     },
     "publisher-nucleus": {
-      "config": "publisher-nucleus/interfaces/PublisherNucleusConfig",
-      "guide": "config/publishers/nucleus.md"
+      "config": "publisher-nucleus/interfaces/PublisherNucleusConfig"
     },
     "publisher-s3": {
-      "config": "publisher-s3/interfaces/PublisherS3Config",
-      "guide": "config/publishers/s3.mdx"
+      "config": "publisher-s3/interfaces/PublisherS3Config"
     },
     "publisher-snapcraft": {
-      "config": "publisher-snapcraft/interfaces/PublisherSnapcraftConfig",
-      "guide": "config/publishers/snapcraft.md"
+      "config": "publisher-snapcraft/interfaces/PublisherSnapcraftConfig"
     }
   },
   "plugins": {
     "plugin-auto-unpack-natives": {
-      "config": "plugin-auto-unpack-natives/interfaces/AutoUnpackNativesConfig",
-      "guide": "config/plugins/auto-unpack-natives.md"
+      "config": "plugin-auto-unpack-natives/interfaces/AutoUnpackNativesConfig"
     },
     "plugin-fuses": {
-      "config": "plugin-fuses/classes/FusesPlugin",
-      "guide": "config/plugins/fuses.mdx"
+      "config": "plugin-fuses/classes/FusesPlugin"
     },
     "plugin-local-electron": {
-      "config": "plugin-local-electron/interfaces/LocalElectronPluginConfig",
-      "guide": "config/plugins/local-electron.md"
+      "config": "plugin-local-electron/interfaces/LocalElectronPluginConfig"
     },
     "plugin-vite": {
-      "config": "plugin-vite/VitePlugin/interfaces/VitePluginConfig",
-      "guide": "config/plugins/vite.mdx"
+      "config": "plugin-vite/VitePlugin/interfaces/VitePluginConfig"
     },
     "plugin-webpack": {
-      "config": "plugin-webpack/interfaces/WebpackPluginConfig",
-      "guide": "config/plugins/webpack.mdx"
+      "config": "plugin-webpack/interfaces/WebpackPluginConfig"
     }
   }
 }

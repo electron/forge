@@ -11,7 +11,7 @@ type Item = {
   items?: Item[];
   [key: string]: unknown;
 };
-type PackageEntry = { config: string; guide: string };
+type PackageEntry = { config: string };
 
 // The API sidebar is organised by what readers come to do (configure Forge,
 // call it from code, extend it) rather than by npm package. Doc ids come

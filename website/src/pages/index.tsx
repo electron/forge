@@ -134,7 +134,13 @@ function Icon({ icon }: { icon: FeatureIcon }) {
 }
 
 function CopyCommand() {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const label =
+    status === 'copied'
+      ? 'Copied'
+      : status === 'failed'
+        ? 'Copy failed'
+        : 'Copy';
   return (
     <div className={styles.command}>
       <span className={styles.prompt} aria-hidden="true">
@@ -145,13 +151,19 @@ function CopyCommand() {
         type="button"
         className={styles.copy}
         onClick={() => {
-          void navigator.clipboard.writeText(CREATE_COMMAND).then(() => {
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1600);
-          });
+          // The Clipboard API is missing outside secure contexts and can be
+          // denied; say so rather than failing silently.
+          const write =
+            navigator.clipboard?.writeText(CREATE_COMMAND) ??
+            Promise.reject(new Error('Clipboard unavailable'));
+          write.then(
+            () => setStatus('copied'),
+            () => setStatus('failed'),
+          );
+          setTimeout(() => setStatus('idle'), 1600);
         }}
       >
-        {copied ? 'Copied' : 'Copy'}
+        <span aria-live="polite">{label}</span>
       </button>
     </div>
   );

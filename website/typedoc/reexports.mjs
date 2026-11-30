@@ -109,8 +109,13 @@ export function load(app) {
     page.contents = [
       '---',
       `title: ${JSON.stringify(page.model.name)}`,
-      'search: false',
       '---',
+      '',
+      // The local search plugin skips noindex pages, so search lists only
+      // the canonical page.
+      '<head>',
+      '  <meta name="robots" content="noindex" />',
+      '</head>',
       '',
       `# ${page.model.name}`,
       '',

@@ -627,7 +627,8 @@
   .belt::before,
   .item,
   .form,
-  .stationLight {
+  .stationLight,
+  .makers > span {
     animation-play-state: paused;
   }
 

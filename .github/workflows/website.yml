@@ -13,16 +13,26 @@ on:
     paths:
       - 'docs/**'
       - 'website/**'
-      # Package sources feed the API reference.
+      # The API reference is generated from the compiled packages: their
+      # sources, manifests, READMEs and tsconfigs, the release version and
+      # the root toolchain all change its output.
       - 'packages/**/src/**'
+      - 'packages/**/package.json'
+      - 'packages/**/README.md'
+      - 'packages/**/tsconfig*.json'
       - 'typedoc.jsonc'
+      - 'lerna.json'
+      - 'package.json'
+      - 'yarn.lock'
       - '.github/workflows/website.yml'
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  # Keyed on the event too, so a pull request can never share (and cancel)
+  # the group of a tag's publish run, whatever its branch is called.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
