@@ -6,3 +6,15 @@ updates:
       interval: 'monthly'
     cooldown:
       default-days: 7
+  # The docs site (forge.electronjs.org) is its own Yarn project with its own
+  # lockfile. One grouped PR a month; the root packages are not covered here.
+  - package-ecosystem: 'npm'
+    directory: '/website'
+    schedule:
+      interval: 'monthly'
+    cooldown:
+      default-days: 7
+    groups:
+      website:
+        patterns:
+          - '*'

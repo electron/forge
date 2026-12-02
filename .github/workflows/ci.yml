@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check whether only docs/ changed
+      - name: Check whether only docs/ or website/ changed
         id: filter
         # Only pull requests and merge groups have a base commit to diff against;
         # pushes to main/next and tag builds always run the full suite.
@@ -46,8 +46,10 @@ jobs:
           changed=$(git diff --name-only "$BASE_SHA" HEAD)
           echo "Changed files:"
           echo "$changed"
-          if [ -n "$changed" ] && ! echo "$changed" | grep -qv '^docs/'; then
-            echo "Only files under docs/ changed; skipping the test jobs."
+          # The Website workflow builds and checks these paths; the test
+          # suites never read them.
+          if [ -n "$changed" ] && ! echo "$changed" | grep -qvE '^(docs|website)/|^\.github/workflows/website\.yml$'; then
+            echo "Only docs/, website/ or the Website workflow changed; skipping the test jobs."
             echo "docs-only=true" >> "$GITHUB_OUTPUT"
           else
             echo "docs-only=false" >> "$GITHUB_OUTPUT"
