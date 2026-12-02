@@ -150,7 +150,7 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
         }
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line typescript/no-non-null-assertion
       this.knownReleases.set(releaseName, release!);
 
       const artifactPaths = artifacts.flatMap((artifact) => artifact.artifacts);
@@ -187,7 +187,7 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
       // The release may be reused by later `publish()` calls in this process
       // (see `knownReleases`), so its asset list is kept in sync with what we
       // upload and delete below.
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // oxlint-disable-next-line typescript/no-non-null-assertion
       const assets = release!.assets;
       // Names claimed by an upload in this call. Several make results can
       // share a file name (e.g. `RELEASES.json` for each macOS architecture),
@@ -235,9 +235,9 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
               .repos.uploadReleaseAsset({
                 owner: config.repository.owner,
                 repo: config.repository.name,
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                // oxlint-disable-next-line typescript/no-non-null-assertion
                 release_id: release!.id,
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                // oxlint-disable-next-line typescript/no-non-null-assertion
                 url: release!.upload_url,
                 // https://github.com/octokit/rest.js/issues/1645
                 data: progressStream(
@@ -266,10 +266,10 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
             // If an asset with that name already exists, it's either a bug with GitHub.sanitizeName
             // where it did not sanitize the artifact name in the same way as GitHub did, or there
             // was simply a race condition with uploading artifacts with the same name
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             if (
               err instanceof RequestError &&
               err.status === 422 &&
+              // oxlint-disable-next-line typescript/no-explicit-any
               (err.response?.data as any)?.errors?.[0].code === 'already_exists'
             ) {
               console.error(
