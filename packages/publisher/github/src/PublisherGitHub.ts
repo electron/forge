@@ -150,8 +150,7 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
         }
       }
 
-      // oxlint-disable-next-line typescript/no-non-null-assertion
-      this.knownReleases.set(releaseName, release!);
+      this.knownReleases.set(releaseName, release);
 
       const artifactPaths = artifacts.flatMap((artifact) => artifact.artifacts);
       const artifactSizes = await Promise.all(
@@ -187,8 +186,7 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
       // The release may be reused by later `publish()` calls in this process
       // (see `knownReleases`), so its asset list is kept in sync with what we
       // upload and delete below.
-      // oxlint-disable-next-line typescript/no-non-null-assertion
-      const assets = release!.assets;
+      const assets = release.assets;
       // Names claimed by an upload in this call. Several make results can
       // share a file name (e.g. `RELEASES.json` for each macOS architecture),
       // and a release can only hold one asset per name, so the first one wins.
@@ -235,10 +233,8 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
               .repos.uploadReleaseAsset({
                 owner: config.repository.owner,
                 repo: config.repository.name,
-                // oxlint-disable-next-line typescript/no-non-null-assertion
-                release_id: release!.id,
-                // oxlint-disable-next-line typescript/no-non-null-assertion
-                url: release!.upload_url,
+                release_id: release.id,
+                url: release.upload_url,
                 // https://github.com/octokit/rest.js/issues/1645
                 data: progressStream(
                   artifactPath,
