@@ -13,6 +13,7 @@ import {
   getUserOutput,
   pluginHotRestart,
 } from './vite.base.config.js';
+import { pluginValidateConfig } from './vite.validate.config.js';
 
 export function getConfig(
   forgeEnv: ConfigEnv<'build'>,
@@ -47,7 +48,10 @@ export function getConfig(
         },
       },
     },
-    plugins: [pluginHotRestart('reload')],
+    plugins: [
+      pluginHotRestart('reload'),
+      pluginValidateConfig('preload', forgeEnv),
+    ],
     define: {
       // Keep `process.env` a runtime read (a no-op on Vite 8, kept as insurance).
       'process.env': 'process.env',

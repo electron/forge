@@ -47,10 +47,14 @@ describe('ViteConfigGenerator', () => {
     ]);
     expect(buildConfig.clearScreen).toBe(false);
     // Hot restart is opt-in, so by default the main config only carries the
-    // plugin that names entries the way a library build would.
+    // config validator and the plugin that names entries the way a library
+    // build would.
     expect(
       buildConfig.plugins?.map((plugin) => (plugin as Plugin).name),
-    ).toEqual(['@electron-forge/plugin-vite:lib-entry-names']);
+    ).toEqual([
+      '@electron-forge/plugin-vite:validate-main',
+      '@electron-forge/plugin-vite:lib-entry-names',
+    ]);
     // Only the `process.env` self-defines, since this fixture has no renderers.
     expect(buildConfig.define).toEqual({
       'process.env': 'process.env',
@@ -105,6 +109,7 @@ describe('ViteConfigGenerator', () => {
       buildConfig.plugins?.map((plugin) => (plugin as Plugin).name),
     ).toEqual([
       '@electron-forge/plugin-vite:hot-restart',
+      '@electron-forge/plugin-vite:validate-main',
       '@electron-forge/plugin-vite:lib-entry-names',
     ]);
   });
@@ -168,7 +173,10 @@ describe('ViteConfigGenerator', () => {
     // Preload scripts are reloaded, never restarted, regardless of `hotRestart`.
     expect(
       buildConfig.plugins?.map((plugin) => (plugin as Plugin).name),
-    ).toEqual(['@electron-forge/plugin-vite:hot-reload']);
+    ).toEqual([
+      '@electron-forge/plugin-vite:hot-reload',
+      '@electron-forge/plugin-vite:validate-preload',
+    ]);
   });
 
   it('getBuildConfigs:preload builds as a Node (SSR) target that resolves browser entries', async () => {
@@ -231,7 +239,10 @@ describe('ViteConfigGenerator', () => {
     expect(rendererConfig.build?.outDir).toEqual('.vite/renderer/main_window');
     expect(
       rendererConfig.plugins?.map((plugin) => (plugin as Plugin).name),
-    ).toEqual(['@electron-forge/plugin-vite:expose-renderer']);
+    ).toEqual([
+      '@electron-forge/plugin-vite:expose-renderer',
+      '@electron-forge/plugin-vite:validate-renderer',
+    ]);
     expect(rendererConfig.resolve).toEqual({ preserveSymlinks: true });
     expect(rendererConfig.clearScreen).toBe(false);
   });

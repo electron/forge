@@ -15,6 +15,7 @@ const { mockOctokit } = vi.hoisted(() => ({
       listReleases: vi.fn(),
       createRelease: vi.fn(),
       uploadReleaseAsset: vi.fn(),
+      deleteReleaseAsset: vi.fn(),
     },
   },
 }));
@@ -34,29 +35,49 @@ vi.mock('../src/util/github', async (importOriginal) => {
 describe('PublisherGitHub', () => {
   let tmpDir: string;
 
+  // Artifacts are written to a directory per arch so that make results for
+  // different arches can contain files with the same name
   const makeResultFor = async (
-    artifactName: string,
+    artifactNames: string | string[],
+    arch = 'x64',
   ): Promise<ForgeMakeResult> => {
-    const artifactPath = path.resolve(tmpDir, artifactName);
-    await fs.writeFile(artifactPath, 'fake-artifact');
+    const archDir = path.resolve(tmpDir, arch);
+    await fs.mkdir(archDir, { recursive: true });
+    const artifacts = await Promise.all(
+      [artifactNames].flat().map(async (artifactName) => {
+        const artifactPath = path.resolve(archDir, artifactName);
+        await fs.writeFile(artifactPath, 'fake-artifact');
+        return artifactPath;
+      }),
+    );
     return {
-      artifacts: [artifactPath],
+      artifacts,
       packageJSON: { version: '1.0.0' },
       platform: 'darwin',
-      arch: 'x64',
+      arch,
     };
+  };
+
+  const publishResults = async (
+    publisher: PublisherGitHub,
+    makeResults: ForgeMakeResult[],
+  ) => {
+    await publisher.publish({
+      dir: tmpDir,
+      makeResults,
+      setStatusLine: vi.fn(),
+    } as unknown as PublisherOptions);
   };
 
   const publishFor = async (
     publisher: PublisherGitHub,
     artifactName: string,
   ) => {
-    await publisher.publish({
-      dir: tmpDir,
-      makeResults: [await makeResultFor(artifactName)],
-      setStatusLine: vi.fn(),
-    } as unknown as PublisherOptions);
+    await publishResults(publisher, [await makeResultFor(artifactName)]);
   };
+
+  const uploadedNames = () =>
+    mockOctokit.repos.uploadReleaseAsset.mock.calls.map(([args]) => args.name);
 
   beforeEach(async () => {
     // Ensure the spec does not depend on ambient credentials — CI runners
@@ -76,12 +97,17 @@ describe('PublisherGitHub', () => {
         assets: [],
       },
     });
+    let nextAssetId = 1;
     mockOctokit.repos.uploadReleaseAsset.mockImplementation(
-      async ({ name }: { name: string }) => ({ data: { name } }),
+      async ({ name }: { name: string }) => ({
+        data: { id: nextAssetId++, name },
+      }),
     );
+    mockOctokit.repos.deleteReleaseAsset.mockResolvedValue({});
   });
 
   afterEach(async () => {
+    vi.clearAllMocks();
     vi.unstubAllEnvs();
     await fs.rm(tmpDir, { recursive: true, force: true });
   });
@@ -101,5 +127,72 @@ describe('PublisherGitHub', () => {
     for (const [args] of mockOctokit.repos.uploadReleaseAsset.mock.calls) {
       expect(args.release_id).toEqual(123);
     }
+  });
+
+  describe('artifacts with the same name', () => {
+    const newPublisher = (force?: boolean) =>
+      new PublisherGitHub({
+        repository: { owner: 'my-owner', name: 'my-repo' },
+        authToken: 'fake-token',
+        force,
+      });
+
+    it('skips an artifact uploaded by an earlier make run', async () => {
+      const publisher = newPublisher();
+
+      await publishResults(publisher, [
+        await makeResultFor(['app-arm64.zip', 'RELEASES.json'], 'arm64'),
+      ]);
+      await publishResults(publisher, [
+        await makeResultFor(['app-x64.zip', 'RELEASES.json'], 'x64'),
+      ]);
+
+      expect(uploadedNames()).toEqual([
+        'app-arm64.zip',
+        'RELEASES.json',
+        'app-x64.zip',
+      ]);
+    });
+
+    it('uploads only the first of several artifacts in one make run', async () => {
+      const publisher = newPublisher();
+
+      await publishResults(publisher, [
+        await makeResultFor(['app-arm64.zip', 'RELEASES.json'], 'arm64'),
+        await makeResultFor(['app-x64.zip', 'RELEASES.json'], 'x64'),
+      ]);
+
+      expect(uploadedNames()).toEqual([
+        'app-arm64.zip',
+        'RELEASES.json',
+        'app-x64.zip',
+      ]);
+    });
+
+    it('replaces the asset uploaded by an earlier make run with force', async () => {
+      const publisher = newPublisher(true);
+
+      await publishResults(publisher, [
+        await makeResultFor('RELEASES.json', 'arm64'),
+      ]);
+      await publishResults(publisher, [
+        await makeResultFor('RELEASES.json', 'x64'),
+      ]);
+      await publishResults(publisher, [
+        await makeResultFor('RELEASES.json', 'universal'),
+      ]);
+
+      expect(uploadedNames()).toEqual([
+        'RELEASES.json',
+        'RELEASES.json',
+        'RELEASES.json',
+      ]);
+      // Each run deletes the asset the previous run uploaded
+      expect(
+        mockOctokit.repos.deleteReleaseAsset.mock.calls.map(
+          ([args]) => args.asset_id,
+        ),
+      ).toEqual([1, 2]);
+    });
   });
 });
