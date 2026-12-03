@@ -19,7 +19,8 @@ updates:
         patterns:
           - '*'
     ignore:
-      # TypeDoc (which generates /api) only supports TypeScript up to 6.0.x.
-      # Bump TypeScript majors by hand once typedoc lists them as a peer.
+      # `typescript` is the copy TypeDoc (which generates /api) loads, and
+      # TypeDoc only supports up to 6.0.x. The type-check uses `typescript7`.
+      # Bump this one's major by hand once TypeDoc lists it as a peer.
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']

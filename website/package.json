@@ -8,7 +8,7 @@
     "build": "docusaurus build",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear",
-    "typecheck": "tsc"
+    "typecheck": "node ./node_modules/typescript7/bin/tsc"
   },
   "dependencies": {
     "@docusaurus/core": "^3.10.2",
@@ -34,7 +34,8 @@
     "docusaurus-plugin-typedoc": "^1.4.3",
     "typedoc": "~0.28.0",
     "typedoc-plugin-markdown": "^4.14.1",
-    "typescript": "~5.9.0"
+    "typescript": "~5.9.0",
+    "typescript7": "npm:typescript@~7.0.2"
   },
   "browserslist": {
     "production": [
