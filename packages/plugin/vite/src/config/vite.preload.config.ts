@@ -11,6 +11,7 @@ import {
   external,
   getBuildConfig,
   getUserOutput,
+  pluginAssetImportMetaUrl,
   pluginHotRestart,
 } from './vite.base.config.js';
 import { pluginValidateConfig } from './vite.validate.config.js';
@@ -50,6 +51,7 @@ export function getConfig(
     },
     plugins: [
       pluginHotRestart('reload'),
+      pluginAssetImportMetaUrl(),
       pluginValidateConfig('preload', forgeEnv),
     ],
     define: {

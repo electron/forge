@@ -359,6 +359,39 @@ describe('subprocess-worker', () => {
     expect(contents).not.toContain('resolved-node-entry');
   });
 
+  it.each([
+    ['main', 'src/main-asset-url.js', 'vite.main.config.mjs'],
+    ['preload', 'src/preload-asset-url.js', 'vite.preload.config.mjs'],
+  ] as const)(
+    'inlines new URL(..., import.meta.url) assets in %s targets',
+    async (target, entry, viteConfig) => {
+      const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+        build: [{ entry, config: path.join(projectDir, viteConfig), target }],
+        renderer: [],
+      };
+
+      const { code, stderr } = await runWorker('build', 0, config);
+      expect(code, stderr).toBe(0);
+
+      const outFile = path.join(
+        viteOutDir,
+        'build',
+        `${path.basename(entry, '.js')}.cjs`,
+      );
+      const contents = fs.readFileSync(outFile, 'utf8');
+      // Run it the way a sandboxed preload would, with no `__filename`, so
+      // the URL cannot depend on where the bundle was written.
+      const context: Record<string, unknown> = {
+        require: createRequire(outFile),
+        URL,
+      };
+      vm.runInNewContext(contents, context);
+      expect(context.assetUrl).toBe(
+        `data:text/plain;base64,${Buffer.from('forge-asset\n').toString('base64')}`,
+      );
+    },
+  );
+
   it('keeps import.meta undefined in sandboxed preload targets', async () => {
     const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
       build: [

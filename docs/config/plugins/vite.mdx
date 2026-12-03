@@ -125,6 +125,8 @@ The main process and preload bundles are built as Node targets rather than brows
 
 These builds use Vite's `ssr` environment, which reads `ssr.resolve` rather than the top-level `resolve`. If your main or preload Vite config sets `resolve.conditions` or `resolve.mainFields` and not their `ssr.resolve` counterparts, Forge copies them over for you.
 
+Vite's own handling of `new URL('./asset.png', import.meta.url)` only runs in browser builds, so for main and preload bundles Forge inlines the referenced file as a `data:` URL instead. This works for a plain string path; a path built from a template with variables is left as is.
+
 ### Configuration validation
 
 Before each build starts, the plugin inspects the fully resolved Vite config for

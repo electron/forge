@@ -52,6 +52,7 @@ describe('ViteConfigGenerator', () => {
     expect(
       buildConfig.plugins?.map((plugin) => (plugin as Plugin).name),
     ).toEqual([
+      '@electron-forge/plugin-vite:asset-import-meta-url',
       '@electron-forge/plugin-vite:validate-main',
       '@electron-forge/plugin-vite:lib-entry-names',
     ]);
@@ -109,6 +110,7 @@ describe('ViteConfigGenerator', () => {
       buildConfig.plugins?.map((plugin) => (plugin as Plugin).name),
     ).toEqual([
       '@electron-forge/plugin-vite:hot-restart',
+      '@electron-forge/plugin-vite:asset-import-meta-url',
       '@electron-forge/plugin-vite:validate-main',
       '@electron-forge/plugin-vite:lib-entry-names',
     ]);
@@ -175,6 +177,7 @@ describe('ViteConfigGenerator', () => {
       buildConfig.plugins?.map((plugin) => (plugin as Plugin).name),
     ).toEqual([
       '@electron-forge/plugin-vite:hot-reload',
+      '@electron-forge/plugin-vite:asset-import-meta-url',
       '@electron-forge/plugin-vite:validate-preload',
     ]);
   });

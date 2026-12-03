@@ -1,4 +1,6 @@
+import fs from 'node:fs';
 import { builtinModules } from 'node:module';
+import path from 'node:path';
 import { styleText } from 'node:util';
 
 import { requestAppRestart } from '@electron-forge/core-utils/restart';
@@ -171,6 +173,84 @@ export function pluginHotRestart(command: 'reload' | 'restart'): Plugin {
           ),
         );
       }
+    },
+  };
+}
+
+const ASSET_MIME_TYPES: Record<string, string> = {
+  '.apng': 'image/apng',
+  '.avif': 'image/avif',
+  '.bmp': 'image/bmp',
+  '.gif': 'image/gif',
+  '.ico': 'image/x-icon',
+  '.jpeg': 'image/jpeg',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.icns': 'image/icns',
+  '.mp3': 'audio/mpeg',
+  '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.otf': 'font/otf',
+  '.ttf': 'font/ttf',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.css': 'text/css',
+  '.html': 'text/html',
+  '.json': 'application/json',
+  '.txt': 'text/plain',
+  '.wasm': 'application/wasm',
+};
+
+// Matches `new URL('./file', import.meta.url)` with a plain string literal,
+// the pattern Vite documents for importing assets by URL.
+const ASSET_IMPORT_META_URL_RE =
+  /\bnew\s+URL\s*\(\s*('[^'\n]+'|"[^"\n]+"|`[^`$\n]+`)\s*,\s*import\.meta\.url\s*(?:,\s*)?\)/g;
+
+/**
+ * Main and preload targets build in Vite's `ssr` environment, where Vite's own
+ * `new URL(..., import.meta.url)` asset handling does not run (it only applies
+ * to client environments). Left alone, the expression would point next to the
+ * bundle at a file that was never written. Inline the asset as a `data:` URL
+ * instead, as the library builds these targets used to be built with did. A
+ * `data:` URL also works in sandboxed preloads, which have no file path to
+ * resolve against.
+ */
+export function pluginAssetImportMetaUrl(): Plugin {
+  return {
+    name: '@electron-forge/plugin-vite:asset-import-meta-url',
+    async transform(code, id) {
+      if (!code.includes('new URL') || !code.includes('import.meta.url')) {
+        return null;
+      }
+      const importer = id.split('?')[0];
+      let result = '';
+      let last = 0;
+      for (const match of code.matchAll(ASSET_IMPORT_META_URL_RE)) {
+        const url = match[1].slice(1, -1);
+        // Leave absolute URLs (`data:`, `https:`, `file:`...) alone.
+        if (/^[a-z][a-z\d+.-]*:/i.test(url)) continue;
+        const resolved = (await this.resolve(url, importer))?.id.split('?')[0];
+        const file =
+          resolved && path.isAbsolute(resolved) && fs.existsSync(resolved)
+            ? resolved
+            : path.resolve(path.dirname(importer), url);
+        if (!fs.existsSync(file) || !fs.statSync(file).isFile()) continue;
+        this.addWatchFile(file);
+        const mime =
+          ASSET_MIME_TYPES[path.extname(file).toLowerCase()] ??
+          'application/octet-stream';
+        const data = fs.readFileSync(file).toString('base64');
+        result +=
+          code.slice(last, match.index) +
+          `new URL(${JSON.stringify(`data:${mime};base64,${data}`)})`;
+        last = match.index + match[0].length;
+      }
+      if (last === 0) return null;
+      return { code: result + code.slice(last), map: null };
     },
   };
 }
