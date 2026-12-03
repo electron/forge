@@ -233,11 +233,21 @@ export function pluginAssetImportMetaUrl(): Plugin {
         const url = match[1].slice(1, -1);
         // Leave absolute URLs (`data:`, `https:`, `file:`...) alone.
         if (/^[a-z][a-z\d+.-]*:/i.test(url)) continue;
-        const resolved = (await this.resolve(url, importer))?.id.split('?')[0];
-        const file =
-          resolved && path.isAbsolute(resolved) && fs.existsSync(resolved)
-            ? resolved
-            : path.resolve(path.dirname(importer), url);
+        const filePath = url.split(/[?#]/)[0];
+        // Read the URL the way the browser would, as a file relative to the
+        // importer, with no index, package.json or extension lookup, so
+        // `new URL('.', import.meta.url)` keeps naming the directory. Only an
+        // alias or root-relative path that names no such file goes through
+        // Vite's resolver.
+        if (filePath === '' || filePath.endsWith('/')) continue;
+        let file: string | undefined = path.resolve(
+          path.dirname(importer),
+          filePath,
+        );
+        if (!fs.existsSync(file) && !/^\.\.?(\/|$)/.test(filePath)) {
+          file = (await this.resolve(filePath, importer))?.id.split('?')[0];
+        }
+        if (!file || !path.isAbsolute(file)) continue;
         if (!fs.existsSync(file) || !fs.statSync(file).isFile()) continue;
         this.addWatchFile(file);
         const mime =

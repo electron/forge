@@ -392,6 +392,36 @@ describe('subprocess-worker', () => {
     },
   );
 
+  it('keeps directory URLs from new URL(..., import.meta.url) as file URLs', async () => {
+    // `src/dir-url` has an `index.js`, which must not be inlined in place of
+    // the directory.
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/dir-url/main-dir-url.js',
+          config: path.join(projectDir, 'vite.main.config.mjs'),
+          target: 'main',
+        },
+      ],
+      renderer: [],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    const outFile = path.join(viteOutDir, 'build', 'main-dir-url.cjs');
+    const context: Record<string, unknown> = {
+      require: createRequire(outFile),
+      __filename: outFile,
+      __dirname: path.dirname(outFile),
+      URL,
+    };
+    vm.runInNewContext(fs.readFileSync(outFile, 'utf8'), context);
+    const expected = pathToFileURL(`${path.dirname(outFile)}${path.sep}`).href;
+    expect(context.dirUrl).toBe(expected);
+    expect(context.dirSlashUrl).toBe(expected);
+  });
+
   it('keeps import.meta undefined in sandboxed preload targets', async () => {
     const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
       build: [
