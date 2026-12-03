@@ -219,6 +219,22 @@ jobs:
           echo "YARN_GLOBAL_FOLDER=D:\\yarn-data" >> $GITHUB_ENV
           echo "TEMP=D:\\fast-temp" >> $GITHUB_ENV
 
+      # Every slow-test job downloads the same few Electron zips from GitHub
+      # release assets, so an hour of failed downloads there fails most shards
+      # at once. These are @electron/get's default cache directories. Each suite
+      # gets its own key because the shards download different versions; the
+      # key moves with yarn.lock, and restore-keys falls back to the last one.
+      - name: Cache Electron downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/electron
+            ~/Library/Caches/electron
+            ~/AppData/Local/electron/Cache
+          key: electron-${{ runner.os }}-${{ runner.arch }}-${{ matrix.suite }}-${{ hashFiles('yarn.lock') }}
+          restore-keys: |
+            electron-${{ runner.os }}-${{ runner.arch }}-${{ matrix.suite }}-
+
       - name: Install dependencies
         run: yarn install --immutable
 
