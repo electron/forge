@@ -183,7 +183,7 @@ declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
 
 You can attach a preload script to any window entry point by setting the `preload` key on that entry point, as shown in the [plugin configuration](#plugin-configuration) example above:
 
-```javascript
+```javascript @nolint
 {
   name: 'main_window',
   html: './src/renderer/index.html',
@@ -210,7 +210,7 @@ If your preload script worked in Forge 6 by calling `require` or otherwise depen
 
 The preload's webpack target is derived from the `nodeIntegration` value of the entry point it belongs to. When `nodeIntegration` is `true` (set either on the entry point or on `renderer.nodeIntegration`), the preload is compiled with the `electronPreload` target instead, which grants full Node.js access.
 
-```javascript title="Plugin configuration"
+```javascript title="Plugin configuration" @nolint
 {
   name: 'main_window',
   html: './src/renderer/index.html',
@@ -230,7 +230,7 @@ Enabling `nodeIntegration` disables the sandbox for that window's renderer as we
 
 If you only need full Node.js access in the preload but want to keep it as a standalone entry (for example to attach it to a `<webview>`), you can declare a **preload-only entry point**. It takes a `name` and a `preload` object, and its `nodeIntegration` value controls the preload's webpack target independently of any window:
 
-```javascript title="Plugin configuration"
+```javascript title="Plugin configuration" @nolint
 {
   name: 'main_window_preload',
   nodeIntegration: true,
@@ -264,7 +264,7 @@ Forge's webpack plugin uses [`webpack-dev-server`](https://webpack.js.org/config
 
 In development mode, you can change most `webpack-dev-server` options by setting `devServer` in your Forge Webpack plugin configuration.
 
-```javascript title="Plugin configuration"
+```javascript title="Plugin configuration" @nolint
 {
   name: '@electron-forge/plugin-webpack',
   config: {
@@ -281,7 +281,7 @@ In development mode, you can change most `webpack-dev-server` options by setting
 
 In development mode, you can set a [Content Security Policy (CSP)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) by setting `devContentSecurityPolicy` in your Forge Webpack plugin configuration.
 
-```javascript
+```javascript @nolint
 {
   name: '@electron-forge/plugin-webpack',
   config: {
@@ -370,7 +370,7 @@ This option is **false** by default\*\*.\*\* You can set this option for all ren
 
 In the below configuration example, webpack will compile to the `electron-renderer` target for all entry points except for `media_player`, which will compile to the `web` target.
 
-```javascript title="Plugin configuration"
+```javascript title="Plugin configuration" @nolint
 {
   name: '@electron-forge/plugin-webpack',
   config: {
@@ -436,7 +436,7 @@ If you're using React components, you may want to have HMR automatically pick up
 
 Here's a usage example in TypeScript with `App` being the topmost component in a React component tree:
 
-```typescript
+```typescript @nolint
 import { hot } from "react-hot-loader";
 
 const App: FunctionComponent = () => (
