@@ -18,3 +18,8 @@ updates:
       website:
         patterns:
           - '*'
+    ignore:
+      # TypeDoc (which generates /api) only supports TypeScript up to 6.0.x.
+      # Bump TypeScript majors by hand once typedoc lists them as a peer.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']

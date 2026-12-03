@@ -34,7 +34,7 @@
     "docusaurus-plugin-typedoc": "^1.4.3",
     "typedoc": "~0.28.0",
     "typedoc-plugin-markdown": "^4.14.1",
-    "typescript": "~7.0.2"
+    "typescript": "~5.9.0"
   },
   "browserslist": {
     "production": [
