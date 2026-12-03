@@ -10,6 +10,17 @@ import { initNPM } from '../../src/init-scripts/init-npm.js';
 
 // Stub out everything that would hit the network. Template files are still
 // written to a real temporary directory, since `initializeTemplate` copies them.
+//
+// `spawn` must be stubbed too: when the tests run under Yarn, `init` resolves
+// Yarn as the package manager and runs `corepack use yarn@<version>` in the
+// temporary directory. That downloads Yarn and runs a real install, which made
+// the first test slow and flaky on Windows (timeouts, then EBUSY on cleanup
+// because the child process still held the directory).
+vi.mock(import('@malept/cross-spawn-promise'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  spawn: vi.fn(),
+}));
+
 vi.mock(import('@electron-forge/core-utils'), async (importOriginal) => ({
   ...(await importOriginal()),
   installDependencies: vi.fn(),
