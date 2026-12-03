@@ -8,7 +8,7 @@ description: How to use the command line interface (CLI) commands for Electron F
 
 Forge's CLI is the main way to run Electron Forge commands. It consists of a thin wrapper for its core API. Configuration for these commands is done through your [Forge configuration](config/configuration.mdx) object.
 
-If you want to use the core API programmatically, see the [Programmatic usage](cli.md#programmatic-usage) section below.
+If you want to use the core API programmatically, see the [Programmatic usage](cli.mdx#programmatic-usage) section below.
 
 :::info
 Forge's CLI uses comma-separated value strings to pass multiple arguments into a single flag. Depending on your terminal, these comma-separated values may need to be enclosed in quotation marks.
@@ -24,7 +24,7 @@ npm install --save-dev @electron-forge/cli
 
 ## Bootstrap commands
 
-These commands help you get started with Forge. If you're just getting started with Electron Forge, we recommend you follow the [Getting Started](index.md) or [Importing an Existing Project](import-existing-project.md) guides.
+These commands help you get started with Forge. If you're just getting started with Electron Forge, we recommend you follow the [Getting Started](index.mdx) or [Importing an Existing Project](import-existing-project.mdx) guides.
 
 :::info
 By default, Electron Forge will use `yarn` if it's available on your system when bootstrapping your application.\
@@ -91,7 +91,7 @@ npx create-electron-app@latest import path/to/my-app
 The Package, Make, and Publish commands are the three main steps of the Electron Forge build pipeline. Each step relies on the output of the previous one, so they are cascading by default (e.g. running `publish` will first run `package` then `make`.
 
 :::info
-For more conceptual details, see the [Build Lifecycle](core-concepts/build-lifecycle.md) guide.
+For more conceptual details, see the [Build Lifecycle](core-concepts/build-lifecycle.mdx) guide.
 :::
 
 ### Package

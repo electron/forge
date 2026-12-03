@@ -5,7 +5,7 @@ description: Quickly scaffold an Electron project with a full build pipeline
 
 # Getting Started
 
-Electron Forge is an all-in-one tool for packaging and distributing Electron applications. It combines many single-purpose packages to create a full build pipeline that works out of the box, complete with code signing, installers, and artifact publishing. For advanced workflows, custom build logic can be added in the Forge lifecycle through its [Plugin API](config/plugins/index.md). Custom build and storage targets can be handled by creating your own [Makers](config/makers/index.mdx) and [Publishers](config/publishers/index.md).
+Electron Forge is an all-in-one tool for packaging and distributing Electron applications. It combines many single-purpose packages to create a full build pipeline that works out of the box, complete with code signing, installers, and artifact publishing. For advanced workflows, custom build logic can be added in the Forge lifecycle through its [Plugin API](config/plugins/index.mdx). Custom build and storage targets can be handled by creating your own [Makers](config/makers/index.mdx) and [Publishers](config/publishers/index.mdx).
 
 ## Prerequisites
 
@@ -28,7 +28,7 @@ When packaging your Electron app, Forge crawls your project's `node_modules` fol
 
 ## Creating a new app
 
-To get started with Electron Forge, we first need to initialize a new project with `create-electron-app`. This script is a convenient wrapper around Forge's [Init](cli.md#init) command.
+To get started with Electron Forge, we first need to initialize a new project with `create-electron-app`. This script is a convenient wrapper around Forge's [Init](cli.mdx#init) command.
 
 ```bash
 npx create-electron-app@latest my-app
@@ -55,7 +55,7 @@ All of these templates are built around plugins that bundle your JavaScript code
 We highly recommend using these templates when initializing your app to take advantage of modern front-end JavaScript tooling.
 :::
 
-To learn more about authoring your own templates for Electron Forge, check out the [Writing Templates](advanced/extending-electron-forge/writing-templates.md) guide!
+To learn more about authoring your own templates for Electron Forge, check out the [Writing Templates](advanced/extending-electron-forge/writing-templates.mdx) guide!
 
 ## Starting your app
 
@@ -82,13 +82,13 @@ Now you have distributables that you can share with your users. If you run the `
 npm install --save-dev @electron-forge/publisher-github
 ```
 
-Once you have [configured the publisher according to the documentation](config/publishers/github.md), run the following command to upload your distributables:
+Once you have [configured the publisher according to the documentation](config/publishers/github.mdx), run the following command to upload your distributables:
 
 ```bash
 npm run publish
 ```
 
-For more information on what publishers we currently support, check out the [Publishers](config/publishers/index.md) documentation.
+For more information on what publishers we currently support, check out the [Publishers](config/publishers/index.mdx) documentation.
 
 ## Advanced Usage
 
@@ -96,6 +96,6 @@ Once you've got a basic app starting, building and publishing, it's time to add 
 
 You can also check out the documentation on some of our more advanced features like:
 
-* [Adding plugins](config/plugins/index.md)
-* [Debugging your app](advanced/debugging.md)
-* [Writing your own makers, publishers and plugins](advanced/extending-electron-forge/index.md)
+* [Adding plugins](config/plugins/index.mdx)
+* [Debugging your app](advanced/debugging.mdx)
+* [Writing your own makers, publishers and plugins](advanced/extending-electron-forge/index.mdx)

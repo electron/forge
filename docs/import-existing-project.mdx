@@ -6,7 +6,7 @@ description: Import an existing Electron project to use Electron Forge.
 
 If you already have an Electron app and want to try out Electron Forge, you can either use Forge's `import` script or manually configure Forge yourself.
 
-These steps will get you set up with a basic build pipeline that can create [Squirrel.Windows](config/makers/squirrel.windows.md) (Windows), [ZIP](config/makers/zip.md) (macOS), and [deb](config/makers/deb.md) (Linux) installers when running `electron-forge make`.
+These steps will get you set up with a basic build pipeline that can create [Squirrel.Windows](config/makers/squirrel.windows.mdx) (Windows), [ZIP](config/makers/zip.mdx) (macOS), and [deb](config/makers/deb.mdx) (Linux) installers when running `electron-forge make`.
 
 ## Using the import script
 
@@ -95,7 +95,7 @@ In the above object, we configure each Maker that we installed into the `makers`
 
 ### Adding Squirrel.Windows boilerplate
 
-When distributing a [Squirrel.Windows](config/makers/squirrel.windows.md) app, we recommend installing [`electron-squirrel-startup`](https://github.com/mongodb-js/electron-squirrel-startup) as a runtime dependency to handle Squirrel events.
+When distributing a [Squirrel.Windows](config/makers/squirrel.windows.mdx) app, we recommend installing [`electron-squirrel-startup`](https://github.com/mongodb-js/electron-squirrel-startup) as a runtime dependency to handle Squirrel events.
 
 ```bash
 cd my-app
@@ -110,7 +110,7 @@ if (require('electron-squirrel-startup')) app.quit();
 
 ### Optional: publishing your app
 
-You can also configure Forge to upload your release artifacts to a self-hosted release server such as [Electron Release Server](config/publishers/electron-release-server.md) or [Nucleus](config/publishers/nucleus.md), or cloud storage providers such as [S3](config/publishers/s3.mdx).
+You can also configure Forge to upload your release artifacts to a self-hosted release server such as [Electron Release Server](config/publishers/electron-release-server.mdx) or [Nucleus](config/publishers/nucleus.mdx), or cloud storage providers such as [S3](config/publishers/s3.mdx).
 
 For example, for the S3 Publisher:
 
@@ -142,4 +142,4 @@ npm install --save-dev @electron-forge/publisher-s3
 }
 ```
 
-See the [Publishers](config/publishers/index.md) documentation for more information.
+See the [Publishers](config/publishers/index.mdx) documentation for more information.

@@ -21,7 +21,7 @@ npm install --save-dev @electron-forge/plugin-webpack
 
 You must provide two webpack configuration files: one for the main process in `mainConfig`, and one for the renderer process in `renderer.config`. The complete config options are available in the API docs under [`WebpackPluginConfig`](/api/plugin-webpack/interfaces/WebpackPluginConfig/).
 
-For example, this is the [configuration](../configuration.mdx) taken from Forge's [webpack template](../../templates/webpack-template.md):
+For example, this is the [configuration](../configuration.mdx) taken from Forge's [webpack template](../../templates/webpack-template.mdx):
 
 <Tabs>
 <TabItem value="forge.config.js" label="forge.config.js">
@@ -248,7 +248,7 @@ The generated global for this entry is derived from its `name` with the `_PRELOA
 
 While `electron-forge start` is running, the plugin adds a tab for every
 webpack compiler (main process, each renderer and preload target) to Forge's
-[terminal UI](../../cli.md#terminal-ui), next to the `App` tab that shows the
+[terminal UI](../../cli.mdx#terminal-ui), next to the `App` tab that shows the
 Electron app's own output. Use `←`/`→` or the tab numbers to switch tabs, `a`
 for a merged view, `↑`/`↓` to scroll back, `r` to restart the Electron app and
 `q` (or `Ctrl+C`) to quit. When a compiler fails, the view switches to its tab
@@ -302,7 +302,7 @@ If you wish to use **source maps** in development, you'll need to set `'unsafe-e
 
 ### Native Node modules
 
-If you used the [Webpack](../../templates/webpack-template.md) or [TypeScript + Webpack](../../templates/typescript-+-webpack-template.md) templates to create your application, native modules will mostly work out of the box.
+If you used the [Webpack](../../templates/webpack-template.mdx) or [TypeScript + Webpack](../../templates/typescript-+-webpack-template.mdx) templates to create your application, native modules will mostly work out of the box.
 
 If you are setting up the plugin manually, you can make native modules work by adding the following two loaders to your `module.rules` configuration in your Webpack config. Ensure you install both [`node-loader`](https://www.npmjs.com/package/node-loader) and [`@vercel/webpack-asset-relocator-loader`](https://www.npmjs.com/package/@vercel/webpack-asset-relocator-loader) as development dependencies.
 
