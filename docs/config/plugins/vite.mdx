@@ -21,7 +21,7 @@ npm install --save-dev @electron-forge/plugin-vite
 
 You must provide two Vite configuration files: one for the main process in `vite.main.config.js`, and one for the renderer process in `vite.renderer.config.js`.
 
-For example, this is the [configuration](../configuration.mdx) taken from Forge's [Vite template](../../templates/vite.md):
+For example, this is the [configuration](../configuration.mdx) taken from Forge's [Vite template](../../templates/vite.mdx):
 
 <Tabs>
 <TabItem value="forge.config.js" label="forge.config.js">
@@ -164,7 +164,7 @@ module.exports = {
 
 ### Native Node modules
 
-If you used the [Vite](../../templates/vite.md) template to create your application, native modules will mostly work out of the box. However, to avoid possible build issues, we recommend instructing Vite to load them as external packages:
+If you used the [Vite](../../templates/vite.mdx) template to create your application, native modules will mostly work out of the box. However, to avoid possible build issues, we recommend instructing Vite to load them as external packages:
 
 ```javascript title="vite.main.config.js"
 import { defineConfig } from 'vite';

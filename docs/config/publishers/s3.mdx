@@ -53,7 +53,7 @@ If you run the Publish command multiple times on the same platform for the same 
 
 To avoid this problem, you can use the `keyResolver` option to generate the S3 key programmatically.
 
-```javascript title="forge.config.js"
+```javascript title="forge.config.js" @nolint
 {
   name: '@electron-forge/publisher-s3',
   config: {
@@ -72,7 +72,7 @@ To avoid this problem, you can use the `keyResolver` option to generate the S3 k
 
 You can configure Electron's built-in [`autoUpdater`](https://www.electronjs.org/docs/latest/api/auto-updater) module to use the artifacts published by the S3 publisher. This is a two-step process:
 
-First, you must configure the [S3](s3.mdx) publisher to publish your files into an auto-updater compatible layout and use the [ZIP](../makers/zip.md) maker (macOS) and the [Squirrel.Windows](../makers/squirrel.windows.md) maker (Windows) to build your application.
+First, you must configure the [S3](s3.mdx) publisher to publish your files into an auto-updater compatible layout and use the [ZIP](../makers/zip.mdx) maker (macOS) and the [Squirrel.Windows](../makers/squirrel.windows.mdx) maker (Windows) to build your application.
 
 ```javascript title="forge.config.js"
 module.exports = {

@@ -13,7 +13,7 @@ Any writes to `stdout` and `stderr` from within a hook function will be printed 
 :::
 
 :::info
-To read more about the different stages in Forge's build process, please refer to the [Build Lifecycle](../core-concepts/build-lifecycle.md) documentation.
+To read more about the different stages in Forge's build process, please refer to the [Build Lifecycle](../core-concepts/build-lifecycle.mdx) documentation.
 :::
 
 ## Simple hooks
@@ -67,7 +67,7 @@ You can use this hook to attach listeners to the spawned child process.
 
 When `start` is used interactively, the app is spawned with its `stdout` and
 `stderr` piped and Forge is already reading both by the time this hook runs, to
-show them in the **App** tab of its [terminal UI](../cli.md#terminal-ui). When
+show them in the **App** tab of its [terminal UI](../cli.mdx#terminal-ui). When
 it is not (programmatic use, or stdin is not a terminal) the app inherits
 Forge's own `stdout` and `stderr`, so the streams are `null`. Hooks should
 therefore observe the process (its `pid`, `exit` event and so on) rather than
