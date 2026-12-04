@@ -6,13 +6,7 @@
     ".": {
       "entry": ["tools/*.ts", "tools/verdaccio/*.ts", "tools/verdaccio/*.mjs"],
       "project": ["tools/**/*.{ts,mjs}"],
-      "ignoreDependencies": [
-        "@types/keyv",
-        "electron",
-        "fork-ts-checker-webpack-plugin",
-        "ref-napi",
-        "verdaccio"
-      ]
+      "ignoreDependencies": ["@types/keyv", "electron", "ref-napi", "verdaccio"]
     },
     "packages/api/cli": {
       "entry": ["src/electron-forge-*.ts!", "spec/**/*.spec.ts"],
