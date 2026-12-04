@@ -68,7 +68,7 @@ jobs:
         run: yarn install --immutable
 
       - name: Type-check website
-        run: yarn tsc
+        run: yarn run typecheck
 
       - name: Build website
         run: yarn build
