@@ -18,7 +18,8 @@ import { initNPM } from '../../src/init-scripts/init-npm.js';
 // because the child process still held the directory).
 vi.mock(import('@malept/cross-spawn-promise'), async (importOriginal) => ({
   ...(await importOriginal()),
-  spawn: vi.fn(),
+  // Also answers `<pm> --version` when no user agent picks the package manager.
+  spawn: vi.fn().mockResolvedValue('1.0.0'),
 }));
 
 vi.mock(import('@electron-forge/core-utils'), async (importOriginal) => ({
