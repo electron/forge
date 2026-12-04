@@ -19,8 +19,10 @@ const d = debug('electron-forge:electron-checksums');
  *
  * Nothing changes when the user already set `checksums` or
  * `unsafelyDisableChecksums`, when `electron_use_remote_checksums` is set
- * (the same opt-out that `electron`'s install script honours), or when the
- * installed package is not the version being packaged.
+ * (the same opt-out that `electron`'s install script honours), when the
+ * installed package is not the version being packaged, or when
+ * `mirrorOptions` is set, since a mirror can serve custom builds whose zips
+ * do not match the upstream checksums.
  */
 export async function withInstalledElectronChecksums(
   download: ElectronDownloadRequestOptions | undefined,
@@ -31,6 +33,7 @@ export async function withInstalledElectronChecksums(
   if (
     download?.checksums ||
     download?.unsafelyDisableChecksums ||
+    download?.mirrorOptions ||
     process.env.electron_use_remote_checksums ||
     process.env.npm_config_electron_use_remote_checksums
   ) {

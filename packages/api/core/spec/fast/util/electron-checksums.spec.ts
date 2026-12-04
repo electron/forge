@@ -71,6 +71,16 @@ describe('withInstalledElectronChecksums', () => {
     ).resolves.toBe(download);
   });
 
+  it('does nothing when a mirror is configured', async () => {
+    await installElectron('38.2.2');
+    const download = {
+      mirrorOptions: { mirror: 'https://example.com/electron/' },
+    };
+    await expect(
+      withInstalledElectronChecksums(download, dir, packageJSON, '38.2.2'),
+    ).resolves.toBe(download);
+  });
+
   it('does nothing when electron_use_remote_checksums is set', async () => {
     await installElectron('38.2.2');
     vi.stubEnv('electron_use_remote_checksums', '1');
