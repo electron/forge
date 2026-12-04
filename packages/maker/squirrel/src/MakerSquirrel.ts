@@ -16,6 +16,16 @@ export interface MakerSquirrelConfig extends Omit<
   'appDirectory' | 'outputDirectory'
 > {}
 
+/**
+ * Convert a `package.json` name into a package ID that NuGet and Squirrel accept.
+ *
+ * NuGet rejects the `@` and `/` of scoped names, so `@scope/my-app` becomes
+ * `scope_my_app`. Hyphens are replaced as well, since Squirrel can't handle them.
+ */
+function toSquirrelPackageId(name: string): string {
+  return name.replace(/^@/, '').replace(/\//g, '_').replace(/-/g, '_');
+}
+
 export default class MakerSquirrel extends MakerBase<MakerSquirrelConfig> {
   name = 'squirrel';
 
@@ -49,8 +59,8 @@ export default class MakerSquirrel extends MakerBase<MakerSquirrelConfig> {
       const winstallerConfig: ElectronWinstallerOptions = {
         name:
           typeof packageJSON.name === 'string'
-            ? packageJSON.name.replace(/-/g, '_')
-            : undefined, // squirrel hates hyphens
+            ? toSquirrelPackageId(packageJSON.name)
+            : undefined,
         title: appName,
         noMsi: true,
         exe: `${forgeConfig.packagerConfig.executableName || appName}.exe`,

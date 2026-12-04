@@ -135,6 +135,8 @@ Squirrel.Windows will use the `productName` from your `package.json` for any use
 
 It will use the camel-cased `name` from the `MakerSquirrel` config for the NuGet package name. NuGet package names cannot contain spaces.
 
+If you don't set `name` in the `MakerSquirrel` config, it is derived from the `name` in your `package.json`: hyphens become underscores, and a scoped name like `@scope/app-name` becomes `scope_app_name`.
+
 ## Debugging
 
 For advanced debug logging for this maker, add the `DEBUG=electron-windows-installer*` environment variable.
