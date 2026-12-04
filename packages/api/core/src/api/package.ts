@@ -29,6 +29,7 @@ import { autoTrace, delayTraceTillSignal } from '@electron-forge/tracer';
 import debug from 'debug';
 import { Listr, PRESET_TIMER } from 'listr2';
 
+import { withInstalledElectronChecksums } from '../util/electron-checksums.js';
 import getForgeConfig from '../util/forge-config.js';
 import { getHookListrTasks, runHook } from '../util/hook.js';
 import { importSearch } from '../util/import-search.js';
@@ -433,6 +434,13 @@ export const listrPackage = (
               out: calculatedOutDir,
               electronVersion,
             };
+
+            packageOpts.download = await withInstalledElectronChecksums(
+              packageOpts.download,
+              ctx.dir,
+              packageJSON,
+              electronVersion,
+            );
 
             if (packageOpts.all) {
               throw new Error(
