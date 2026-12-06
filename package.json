@@ -52,7 +52,6 @@
     "cross-spawn": "^7.0.3",
     "debug": "^4.3.1",
     "electron": "^44.4.3",
-    "fork-ts-checker-webpack-plugin": "^7.2.13",
     "husky": "^7.0.1",
     "knip": "^5.87.0",
     "lerna": "patch:lerna@npm%3A9.0.6#~/.yarn/patches/lerna-npm-9.0.6-162b638d8c.patch",
