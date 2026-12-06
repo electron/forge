@@ -6,6 +6,12 @@ description: Create a Flatpak app for your Electron app using Electron Forge.
 
 [Flatpak](https://flatpak.org/) is a packaging format for Linux distributions that allows for sandboxed installation of applications in isolation from the rest of their system. In contrast, typical [deb](deb.mdx) or [RPM](rpm.mdx) installation methods are not sandboxed.
 
+## Upstream packaging limitations
+
+The maker uses [`@malept/electron-installer-flatpak`](https://github.com/malept/electron-installer-flatpak), whose last npm release was in 2022. Upstream reports document that its default `zypak` tag uses `clang++`, which is absent from current freedesktop SDKs, so a build can fail with `make: clang++: No such file or directory` even when all of the requirements below are installed. The installer also drops the maker's `workingDir` and `cleanTmpdirs` options when calling the underlying bundler.
+
+If `flatpak-builder` fails with only `flatpak-builder failed with status code 1`, run the build with `DEBUG=electron-installer-flatpak*` and inspect the underlying compiler and packaging errors. See [electron/forge#4240](https://github.com/electron/forge/issues/4240) and the upstream reports for [zypak compatibility](https://github.com/malept/electron-installer-flatpak/issues/132) and [build-directory options](https://github.com/malept/electron-installer-flatpak/issues/131) for the current status and possible local workarounds.
+
 ## Requirements
 
 You can only build the Flatpak target if you have the following installed on your system:
