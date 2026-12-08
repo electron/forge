@@ -746,6 +746,8 @@ __metadata:
     "@electron-forge/publisher-base": "workspace:*"
     form-data: "npm:^4.0.0"
     graceful-fs: "npm:^4.2.11"
+    vite: "catalog:"
+    vitest: "catalog:"
   languageName: unknown
   linkType: soft
 
@@ -799,6 +801,8 @@ __metadata:
     "@electron-forge/publisher-base": "workspace:*"
     debug: "npm:^4.3.1"
     form-data: "npm:^4.0.0"
+    vite: "catalog:"
+    vitest: "catalog:"
   languageName: unknown
   linkType: soft
 

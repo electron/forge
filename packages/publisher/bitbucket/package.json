@@ -11,6 +11,10 @@
   "engines": {
     "node": ">= 22.13.0"
   },
+  "devDependencies": {
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
   "dependencies": {
     "@electron-forge/publisher-base": "workspace:*",
     "form-data": "^4.0.0",

@@ -105,7 +105,8 @@
       "project": ["src/**/*.ts!", "spec/**/*.ts"]
     },
     "packages/publisher/bitbucket": {
-      "project": ["src/**/*.ts!"]
+      "entry": ["spec/**/*.spec.ts"],
+      "project": ["src/**/*.ts!", "spec/**/*.ts"]
     },
     "packages/publisher/electron-release-server": {
       "entry": ["spec/**/*.spec.ts"],
@@ -119,7 +120,8 @@
       "project": ["src/**/*.ts!", "spec/**/*.ts"]
     },
     "packages/publisher/nucleus": {
-      "project": ["src/**/*.ts!"]
+      "entry": ["spec/**/*.spec.ts"],
+      "project": ["src/**/*.ts!", "spec/**/*.ts"]
     },
     "packages/publisher/s3": {
       "entry": ["spec/**/*.spec.ts"],
