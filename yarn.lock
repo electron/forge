@@ -744,7 +744,6 @@ __metadata:
   resolution: "@electron-forge/publisher-bitbucket@workspace:packages/publisher/bitbucket"
   dependencies:
     "@electron-forge/publisher-base": "workspace:*"
-    form-data: "npm:^4.0.0"
     graceful-fs: "npm:^4.2.11"
     vite: "catalog:"
     vitest: "catalog:"
@@ -800,7 +799,6 @@ __metadata:
   dependencies:
     "@electron-forge/publisher-base": "workspace:*"
     debug: "npm:^4.3.1"
-    form-data: "npm:^4.0.0"
     vite: "catalog:"
     vitest: "catalog:"
   languageName: unknown
@@ -8299,7 +8297,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"form-data@npm:4.0.6, form-data@npm:^4.0.0, form-data@npm:^4.0.5, form-data@npm:~4.0.4":
+"form-data@npm:4.0.6, form-data@npm:^4.0.5, form-data@npm:~4.0.4":
   version: 4.0.6
   resolution: "form-data@npm:4.0.6"
   dependencies:
