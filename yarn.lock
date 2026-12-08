@@ -756,7 +756,6 @@ __metadata:
     "@electron-forge/publisher-base": "workspace:*"
     "@electron-forge/shared-types": "workspace:*"
     debug: "npm:^4.3.1"
-    form-data: "npm:^4.0.0"
     graceful-fs: "npm:^4.2.11"
     msw: "npm:^2.7.0"
     vite: "catalog:"
