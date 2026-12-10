@@ -8,7 +8,7 @@ export function getConfig(
   forgeEnv: ConfigEnv<'renderer'>,
   userConfig: UserConfig = {},
 ) {
-  const { root, mode, forgeConfigSelf } = forgeEnv;
+  const { root, mode, forgeConfigSelf, electronTargets } = forgeEnv;
   const name = forgeConfigSelf.name ?? '';
 
   const config: UserConfig = {
@@ -18,6 +18,7 @@ export function getConfig(
     build: {
       copyPublicDir: true,
       outDir: `.vite/renderer/${name}`,
+      ...(electronTargets?.chrome ? { target: electronTargets.chrome } : {}),
     },
     plugins: [
       pluginExposeRenderer(name),
