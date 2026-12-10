@@ -4,6 +4,7 @@ import { styleText } from 'node:util';
 import { getNameFromAuthor } from '@electron-forge/core-utils';
 import { MakerBase, type MakerOptions } from '@electron-forge/maker-base';
 import { ForgePlatform } from '@electron-forge/shared-types';
+import { sign } from '@electron/windows-sign';
 import { MSICreator } from 'electron-wix-msi';
 import semver from 'semver';
 
@@ -67,7 +68,32 @@ export default class MakerWix extends MakerBase<MakerWixConfig> {
     if (this.config.beforeCreate) {
       await Promise.resolve(this.config.beforeCreate(creator));
     }
-    await creator.create();
+
+    const { supportBinaries } = await creator.create();
+
+    const {
+      windowsSign,
+      signWithParams,
+      certificateFile,
+      certificatePassword,
+    } = this.config;
+
+    // Additionally sign the stub executable and Update.exe
+    if (windowsSign) {
+      await sign({
+        ...windowsSign,
+        files: supportBinaries,
+      });
+    } else if (signWithParams || certificateFile || certificatePassword) {
+      // Deprecated options
+      await sign({
+        signWithParams,
+        certificateFile,
+        certificatePassword,
+        files: supportBinaries,
+      });
+    }
+
     const { msiFile } = await creator.compile();
 
     return [msiFile];

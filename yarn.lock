@@ -611,6 +611,7 @@ __metadata:
     "@electron-forge/core-utils": "workspace:*"
     "@electron-forge/maker-base": "workspace:*"
     "@electron-forge/shared-types": "workspace:*"
+    "@electron/windows-sign": "npm:^1.1.2"
     electron-wix-msi: "npm:^5.1.3"
     semver: "npm:^7.2.1"
   languageName: unknown
