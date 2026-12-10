@@ -10,7 +10,7 @@
     "@types/electron-squirrel-startup": "^1.0.2",
     "@vercel/webpack-asset-relocator-loader": "1.7.3",
     "css-loader": "^6.0.0",
-    "fork-ts-checker-webpack-plugin": "^7.2.13",
+    "fork-ts-checker-webpack-plugin": "^9.2.0",
     "node-loader": "^2.0.0",
     "oxfmt": "^0.71.0",
     "oxlint": "^1.0.0",
