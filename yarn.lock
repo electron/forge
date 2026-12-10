@@ -719,6 +719,7 @@ __metadata:
     graceful-fs: "npm:^4.2.11"
     html-webpack-plugin: "npm:^5.5.3"
     listr2: "npm:^11.1.0"
+    semver: "npm:^7.2.1"
     vite: "catalog:"
     vitest: "catalog:"
     webpack: "npm:^5.69.1"
