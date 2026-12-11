@@ -127,6 +127,18 @@ These builds use Vite's `ssr` environment, which reads `ssr.resolve` rather than
 
 Vite's own handling of `new URL('./asset.png', import.meta.url)` only runs in browser builds, so for main and preload bundles Forge inlines the referenced file as a `data:` URL instead. This works for a plain string path; a path built from a template with variables is left as is.
 
+### Compiler output
+
+While `electron-forge start` is running, the plugin adds a tab for every Vite
+build (each `build` target, such as the main process and preload scripts) and
+for every renderer dev server (its requests, HMR updates and errors) to Forge's
+[terminal UI](../../cli.mdx#terminal-ui), next to the `App` tab that shows the
+Electron app's own output. Use `←`/`→` or the tab numbers to switch tabs, `a`
+for a merged view, `↑`/`↓` to scroll back, `r` to restart the Electron app and
+`q` (or `Ctrl+C`) to quit. When a build fails, the view switches to its tab
+automatically. When the terminal is not interactive, or `CI` is set, the same
+output is written as plain lines prefixed with the tab name instead.
+
 ### Configuration validation
 
 Before each build starts, the plugin inspects the fully resolved Vite config for
