@@ -1,3 +1,7 @@
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+
 import {
   ForgeMakeResult,
   ResolvedForgeConfig,
@@ -23,18 +27,10 @@ const token = 'FAKE_TOKEN';
 const flavor = 'lite';
 const version = '3.0.0';
 
-vi.mock(import('graceful-fs'), async (importOriginal) => {
-  const mod = await importOriginal();
-  return {
-    ...mod,
-    default: {
-      ...mod.default,
-      statSync: vi.fn().mockReturnValue({
-        size: 1337,
-      }),
-    },
-  };
-});
+const artifactContents = 'fake installer contents';
+let tmpDir: string;
+let artifactPath: string;
+let existingArtifactPath: string;
 
 const server = setupServer(
   http.post('https://example.com/api/auth/login', () =>
@@ -55,9 +51,22 @@ const server = setupServer(
 );
 
 describe('PublisherERS', () => {
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
-  afterAll(() => server.close());
-  afterEach(() => server.resetHandlers());
+  beforeAll(async () => {
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'forge-publisher-ers-'));
+    artifactPath = path.join(tmpDir, 'artifact');
+    existingArtifactPath = path.join(tmpDir, 'existing-artifact');
+    await fs.writeFile(artifactPath, artifactContents);
+    await fs.writeFile(existingArtifactPath, artifactContents);
+    server.listen({ onUnhandledRequest: 'error' });
+  });
+  afterAll(async () => {
+    server.close();
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  });
+  afterEach(() => {
+    server.resetHandlers();
+    vi.restoreAllMocks();
+  });
 
   describe('new version', () => {
     it('can publish a new version to ERS', async () => {
@@ -70,7 +79,7 @@ describe('PublisherERS', () => {
 
       const makeResults: ForgeMakeResult[] = [
         {
-          artifacts: ['/path/to/artifact'],
+          artifacts: [artifactPath],
           packageJSON: {
             version,
           },
@@ -104,6 +113,78 @@ describe('PublisherERS', () => {
       // uploads asset successfully
       expect(requests[3].url).toEqual(`${baseUrl}/api/asset`);
     });
+
+    it('uploads the asset as a native multipart FormData body', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+      const publisher = new PublisherERS({
+        baseUrl,
+        username: 'test',
+        password: 'test',
+        flavor,
+      });
+
+      const makeResults: ForgeMakeResult[] = [
+        {
+          artifacts: [artifactPath],
+          packageJSON: {
+            version,
+          },
+          platform: 'linux',
+          arch: 'x64',
+        },
+      ];
+
+      const requests: Request[] = [];
+      server.events.on('request:start', ({ request }) => {
+        requests.push(request);
+      });
+
+      await publisher.publish({
+        makeResults,
+        dir: '',
+        forgeConfig: {} as ResolvedForgeConfig,
+        setStatusLine: noop,
+      });
+
+      const assetCall = fetchSpy.mock.calls.find(
+        ([url]) => url === `${baseUrl}/api/asset`,
+      );
+      expect(assetCall).toBeDefined();
+      const init = assetCall![1]!;
+
+      // the body must be a FormData that global fetch knows how to serialize
+      expect(init.body).toBeInstanceOf(FormData);
+      const body = init.body as FormData;
+      expect(body.get('token')).toEqual(token);
+      expect(body.get('version')).toEqual(`${version}_${flavor}`);
+      expect(body.get('platform')).toEqual('linux_64');
+      const file = body.get('file');
+      expect(file).toBeInstanceOf(Blob);
+      expect((file as File).name).toEqual('artifact');
+      await expect((file as File).text()).resolves.toEqual(artifactContents);
+
+      // fetch must generate the multipart Content-Type (with its boundary)
+      const headers = new Headers(init.headers);
+      expect(headers.get('content-type')).toBeNull();
+      expect(headers.get('authorization')).toEqual(`Bearer ${token}`);
+
+      // the request that went over the wire is valid multipart data
+      const assetRequest = requests.find(
+        (request) => request.url === `${baseUrl}/api/asset`,
+      );
+      expect(assetRequest).toBeDefined();
+      expect(assetRequest!.headers.get('content-type')).toMatch(
+        /^multipart\/form-data; boundary=/,
+      );
+      const sentForm = await assetRequest!.formData();
+      expect(sentForm.get('token')).toEqual(token);
+      expect(sentForm.get('version')).toEqual(`${version}_${flavor}`);
+      expect(sentForm.get('platform')).toEqual('linux_64');
+      const sentFile = sentForm.get('file') as File;
+      expect(sentFile.name).toEqual('artifact');
+      await expect(sentFile.text()).resolves.toEqual(artifactContents);
+    });
   });
 
   describe('existing version', () => {
@@ -134,7 +215,7 @@ describe('PublisherERS', () => {
 
       const makeResults: ForgeMakeResult[] = [
         {
-          artifacts: ['/path/to/artifact'],
+          artifacts: [artifactPath],
           packageJSON: {
             version,
           },
@@ -190,7 +271,7 @@ describe('PublisherERS', () => {
 
       const makeResults: ForgeMakeResult[] = [
         {
-          artifacts: ['/path/to/existing-artifact'],
+          artifacts: [existingArtifactPath],
           packageJSON: {
             version,
           },
@@ -247,7 +328,7 @@ describe('PublisherERS', () => {
 
       const makeResults: ForgeMakeResult[] = [
         {
-          artifacts: ['/path/to/artifact'],
+          artifacts: [artifactPath],
           packageJSON: {
             version,
           },

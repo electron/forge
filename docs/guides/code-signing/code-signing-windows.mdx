@@ -38,7 +38,7 @@ Your certificate password should be a **secret**. Do not share it publicly or co
 
 On Windows, Electron apps are signed on the installer level at the **Make** step.
 
-Once you have a Personal Information Exchange (`.pfx`) file for your certificate, you can sign [Squirrel.Windows](../../config/makers/squirrel.windows.md) and [MSI](../../config/makers/wix-msi.md) installers in Electron Forge with the `certificateFile` and `certificatePassword` fields in their respective configuration objects.
+Once you have a Personal Information Exchange (`.pfx`) file for your certificate, you can sign [Squirrel.Windows](../../config/makers/squirrel.windows.mdx) and [MSI](../../config/makers/wix-msi.mdx) installers in Electron Forge with the `certificateFile` and `certificatePassword` fields in their respective configuration objects.
 
 For example, if you are creating a Squirrel.Windows installer:
 
@@ -65,9 +65,9 @@ As of October 2025, Azure Trusted Signing is available to US and Canada-based or
 
 ### Prerequisites {/* #prerequisites-trusted-signing */}
 
-First, create an Azure account and set up Azure Trusted Signing in your account as described [here](https://melatonin.dev/blog/code-signing-on-windows-with-azure-trusted-signing/).
+First, create an Azure account and set up Azure Trusted Signing in your account as described in [Melatonin's guide to code signing with Azure Trusted Signing](https://melatonin.dev/blog/code-signing-on-windows-with-azure-trusted-signing/).
 
-Then install the dependencies for local code signing as described [here](https://melatonin.dev/blog/code-signing-on-windows-with-azure-trusted-signing/#step-8-signing-locally). Also create the required `metadata.json` file in an arbitrary location on your computer.
+Then install the dependencies for local code signing as described in [step 8 of the same guide](https://melatonin.dev/blog/code-signing-on-windows-with-azure-trusted-signing/#step-8-signing-locally). Also create the required `metadata.json` file in an arbitrary location on your computer.
 
 ### Configuring Electron Forge {/* #configuring-forge-trusted-signing */}
 
@@ -165,8 +165,7 @@ const config: ForgeConfig = {
 
 #### Updating your npm scripts
 
-{/* markdownlint-disable-next-line MD038 */}
-When you call scripts such as `electron-forge make` or `electron-forge publish`, you will now have to prefix them with `dotenv -e .env.trustedsigning -- `. This loads the environment variables from the `.env.trustedsigning` file.
+When you call scripts such as `electron-forge make` or `electron-forge publish`, you will now have to prefix them with `dotenv -e .env.trustedsigning --`. This loads the environment variables from the `.env.trustedsigning` file.
 
 For example, your npm scripts in your `package.json` might then look like this:
 

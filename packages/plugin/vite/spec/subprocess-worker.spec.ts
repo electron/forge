@@ -1,6 +1,9 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import vm from 'node:vm';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -186,6 +189,388 @@ describe('subprocess-worker', () => {
     // MAIN_WINDOW_VITE_NAME should be statically replaced with "main_window"
     expect(contents).toMatch(/["'`]main_window["'`]/);
     expect(contents).not.toContain('MAIN_WINDOW_VITE_NAME');
+  });
+
+  it('builds main targets as Node bundles', async () => {
+    // The main process is built with `build.ssr`, so Vite must not treat the
+    // bundle as browser code: `process.env` reads stay live, `import.meta.*`
+    // lowers to real CommonJS instead of the browser shims that used to leave
+    // `{}.url` (and `self`) behind, and no module-preload polyfill is emitted.
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/main-node-globals.js',
+          config: path.join(projectDir, 'vite.main.config.mjs'),
+          target: 'main',
+        },
+      ],
+      renderer: [],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    const outFile = path.join(viteOutDir, 'build', 'main-node-globals.cjs');
+    const contents = fs.readFileSync(outFile, 'utf8');
+
+    // `process.env.FOO` must be read at runtime, not inlined to `undefined`.
+    expect(contents).toContain('process.env.FOO');
+    expect(contents).toContain('__dirname');
+    // A `.cjs` file cannot contain `import.meta`, and the browser lowering of
+    // it references `self`.
+    expect(contents).not.toContain('import.meta');
+    expect(contents).not.toMatch(/\bself\b/);
+    // No module-preload polyfill helper, even though the entry code-splits.
+    expect(contents).not.toContain('__vitePreload');
+    expect(contents).not.toContain('modulepreload');
+
+    // Actually run the bundle to prove the lowering works.
+    const require = createRequire(import.meta.url);
+    process.env.FOO = 'forge-test-env';
+    try {
+      const built = require(outFile);
+      expect(built.fromEnv).toBe('forge-test-env');
+      expect(built.dir).toBe(path.dirname(outFile));
+      expect(built.metaUrl).toBe(pathToFileURL(outFile).href);
+      expect(built.metaDirname).toBe(path.dirname(outFile));
+      await expect(built.lazy()).resolves.toMatchObject({
+        lazyMarker: 'from-lazy',
+      });
+    } finally {
+      delete process.env.FOO;
+    }
+  });
+
+  it('still substitutes the dev server URL define under the Node build', async () => {
+    // The `process.env` self-defines must not shadow Forge's own defines. In a
+    // production build the URL define resolves to `undefined`, which is what
+    // main-process code checks for to decide between `loadURL` and `loadFile`.
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/main-dev-server-url.js',
+          config: path.join(projectDir, 'vite.main.config.mjs'),
+          target: 'main',
+        },
+      ],
+      renderer: [
+        {
+          name: 'main_window',
+          config: path.join(projectDir, 'vite.renderer.config.mjs'),
+        },
+      ],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    const outFile = path.join(viteOutDir, 'build', 'main-dev-server-url.cjs');
+    const contents = fs.readFileSync(outFile, 'utf8');
+    expect(contents).not.toContain('MAIN_WINDOW_VITE_DEV_SERVER_URL');
+
+    const require = createRequire(import.meta.url);
+    expect(require(outFile).devServerUrl).toBeUndefined();
+  });
+
+  it('resolves browser entry points for preload targets', async () => {
+    // Preload scripts are a hybrid environment, so `ssr.resolve` overrides the
+    // Node-first defaults of Vite's `ssr` environment with browser-first ones.
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/preload-browser-field.js',
+          config: path.join(projectDir, 'vite.preload.config.mjs'),
+          target: 'preload',
+        },
+      ],
+      renderer: [],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    const outFile = path.join(viteOutDir, 'build', 'preload-browser-field.cjs');
+    const contents = fs.readFileSync(outFile, 'utf8');
+    expect(contents).toContain('resolved-browser-entry');
+    expect(contents).not.toContain('resolved-node-entry');
+    expect(contents).not.toContain('__vitePreload');
+    expect(contents).not.toContain('modulepreload');
+  });
+
+  it('names main entries from a user-supplied build.lib.fileName', async () => {
+    // An SSR build ignores `lib.fileName`, so Forge names the entry the way a
+    // library build would.
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/main.js',
+          config: path.join(projectDir, 'vite.main.lib.config.mjs'),
+          target: 'main',
+        },
+      ],
+      renderer: [],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    expect(fs.readdirSync(path.join(viteOutDir, 'build'))).toEqual([
+      'custom-main.cjs',
+    ]);
+  });
+
+  it('inlines process.env.NODE_ENV in preload targets', async () => {
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/preload-node-env.js',
+          config: path.join(projectDir, 'vite.preload.config.mjs'),
+          target: 'preload',
+        },
+      ],
+      renderer: [],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    const outFile = path.join(viteOutDir, 'build', 'preload-node-env.cjs');
+    const contents = fs.readFileSync(outFile, 'utf8');
+    expect(contents).not.toContain('process.env.NODE_ENV');
+    expect(contents).toMatch(/["'`]production["'`]/);
+
+    // A sandboxed preload has no `globalThis.process`, so every spelling
+    // must be inlined for the script to load.
+    const sandboxed: Record<string, unknown> = {};
+    vm.runInNewContext(contents, sandboxed);
+    expect(sandboxed.nodeEnv).toBe('production');
+    expect(sandboxed.globalNodeEnv).toBe('production');
+    expect(sandboxed.globalThisNodeEnv).toBe('production');
+  });
+
+  it('keeps entry names a user sets through build.rolldownOptions', async () => {
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/main.js',
+          config: path.join(projectDir, 'vite.main.rolldown.config.mjs'),
+          target: 'main',
+        },
+      ],
+      renderer: [],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    expect(fs.readdirSync(path.join(viteOutDir, 'build'))).toEqual([
+      'index.cjs',
+    ]);
+  });
+
+  it('keeps native import.meta in ES module preloads set through build.rolldownOptions', async () => {
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/preload-import-meta.js',
+          config: path.join(projectDir, 'vite.preload.esm-rolldown.config.mjs'),
+          target: 'preload',
+        },
+      ],
+      renderer: [],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    const outFile = path.join(viteOutDir, 'build', 'preload-import-meta.mjs');
+    const contents = fs.readFileSync(outFile, 'utf8');
+    expect(contents).toContain('import.meta.url');
+    expect(contents).not.toContain('__filename');
+  });
+
+  it('carries a top-level resolve config over to main targets', async () => {
+    // The `ssr` environment ignores the top-level `resolve`, so Forge copies a
+    // user's `mainFields` over to keep configs written for the old builds
+    // resolving the same way.
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/main-browser-field.js',
+          config: path.join(projectDir, 'vite.main.resolve.config.mjs'),
+          target: 'main',
+        },
+      ],
+      renderer: [],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    const outFile = path.join(viteOutDir, 'build', 'main-browser-field.cjs');
+    const contents = fs.readFileSync(outFile, 'utf8');
+    expect(contents).toContain('resolved-browser-entry');
+    expect(contents).not.toContain('resolved-node-entry');
+  });
+
+  it.each([
+    ['main', 'src/main-asset-url.js', 'vite.main.config.mjs'],
+    ['preload', 'src/preload-asset-url.js', 'vite.preload.config.mjs'],
+  ] as const)(
+    'inlines new URL(..., import.meta.url) assets in %s targets',
+    async (target, entry, viteConfig) => {
+      const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+        build: [{ entry, config: path.join(projectDir, viteConfig), target }],
+        renderer: [],
+      };
+
+      const { code, stderr } = await runWorker('build', 0, config);
+      expect(code, stderr).toBe(0);
+
+      const outFile = path.join(
+        viteOutDir,
+        'build',
+        `${path.basename(entry, '.js')}.cjs`,
+      );
+      const contents = fs.readFileSync(outFile, 'utf8');
+      // Run it the way a sandboxed preload would, with no `__filename`, so
+      // the URL cannot depend on where the bundle was written.
+      const context: Record<string, unknown> = {
+        require: createRequire(outFile),
+        URL,
+      };
+      vm.runInNewContext(contents, context);
+      expect(context.assetUrl).toBe(
+        `data:text/plain;base64,${Buffer.from('forge-asset\n').toString('base64')}`,
+      );
+    },
+  );
+
+  it('keeps directory URLs from new URL(..., import.meta.url) as file URLs', async () => {
+    // `src/dir-url` has an `index.js`, which must not be inlined in place of
+    // the directory.
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/dir-url/main-dir-url.js',
+          config: path.join(projectDir, 'vite.main.config.mjs'),
+          target: 'main',
+        },
+      ],
+      renderer: [],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    const outFile = path.join(viteOutDir, 'build', 'main-dir-url.cjs');
+    const context: Record<string, unknown> = {
+      require: createRequire(outFile),
+      __filename: outFile,
+      __dirname: path.dirname(outFile),
+      URL,
+    };
+    vm.runInNewContext(fs.readFileSync(outFile, 'utf8'), context);
+    const expected = pathToFileURL(`${path.dirname(outFile)}${path.sep}`).href;
+    expect(context.dirUrl).toBe(expected);
+    expect(context.dirSlashUrl).toBe(expected);
+  });
+
+  it('keeps import.meta undefined in sandboxed preload targets', async () => {
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/preload-import-meta.js',
+          config: path.join(projectDir, 'vite.preload.config.mjs'),
+          target: 'preload',
+        },
+      ],
+      renderer: [],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    const outFile = path.join(viteOutDir, 'build', 'preload-import-meta.cjs');
+    const contents = fs.readFileSync(outFile, 'utf8');
+    const require = createRequire(outFile);
+
+    // A sandboxed preload has `require` but no `__filename` or `__dirname`.
+    const sandboxed: Record<string, unknown> = { require };
+    vm.runInNewContext(contents, sandboxed);
+    expect(sandboxed.metaUrl).toBeUndefined();
+    expect(sandboxed.metaDirname).toBeUndefined();
+
+    const unsandboxed: Record<string, unknown> = {
+      require,
+      __filename: outFile,
+      __dirname: path.dirname(outFile),
+    };
+    vm.runInNewContext(contents, unsandboxed);
+    expect(unsandboxed.metaUrl).toBe(pathToFileURL(outFile).href);
+    expect(unsandboxed.metaDirname).toBe(path.dirname(outFile));
+  });
+
+  it('names main entries for each output when the output is an array', async () => {
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/main.js',
+          config: path.join(projectDir, 'vite.main.array.config.mjs'),
+          target: 'main',
+        },
+      ],
+      renderer: [],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    expect(fs.readdirSync(path.join(viteOutDir, 'build'))).toEqual([
+      'main.cjs',
+    ]);
+  });
+
+  it('names main entries with the build.lib.fileName function for its format', async () => {
+    // The config validator only allows a single main output, so this covers
+    // the per-format naming with one non-default format.
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/main.js',
+          config: path.join(projectDir, 'vite.main.lib-format.config.mjs'),
+          target: 'main',
+        },
+      ],
+      renderer: [],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    expect(fs.readdirSync(path.join(viteOutDir, 'build'))).toEqual(['main.es']);
+  });
+
+  it('keeps native import.meta in ES module preload targets', async () => {
+    const config: Pick<VitePluginConfig, 'build' | 'renderer'> = {
+      build: [
+        {
+          entry: 'src/preload-import-meta.js',
+          config: path.join(projectDir, 'vite.preload.esm.config.mjs'),
+          target: 'preload',
+        },
+      ],
+      renderer: [],
+    };
+
+    const { code, stderr } = await runWorker('build', 0, config);
+    expect(code, stderr).toBe(0);
+
+    const outFile = path.join(viteOutDir, 'build', 'preload-import-meta.mjs');
+    const contents = fs.readFileSync(outFile, 'utf8');
+    expect(contents).toContain('import.meta.url');
+    expect(contents).toContain('import.meta.dirname');
+    expect(contents).not.toContain('__filename');
   });
 
   it('builds a preload target', async () => {

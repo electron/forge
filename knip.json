@@ -6,13 +6,7 @@
     ".": {
       "entry": ["tools/*.ts", "tools/verdaccio/*.ts", "tools/verdaccio/*.mjs"],
       "project": ["tools/**/*.{ts,mjs}"],
-      "ignoreDependencies": [
-        "@types/keyv",
-        "electron",
-        "fork-ts-checker-webpack-plugin",
-        "ref-napi",
-        "verdaccio"
-      ]
+      "ignoreDependencies": ["@types/keyv", "electron", "ref-napi", "verdaccio"]
     },
     "packages/api/cli": {
       "entry": ["src/electron-forge-*.ts!", "spec/**/*.spec.ts"],
@@ -111,7 +105,8 @@
       "project": ["src/**/*.ts!", "spec/**/*.ts"]
     },
     "packages/publisher/bitbucket": {
-      "project": ["src/**/*.ts!"]
+      "entry": ["spec/**/*.spec.ts"],
+      "project": ["src/**/*.ts!", "spec/**/*.ts"]
     },
     "packages/publisher/electron-release-server": {
       "entry": ["spec/**/*.spec.ts"],
@@ -125,7 +120,8 @@
       "project": ["src/**/*.ts!", "spec/**/*.ts"]
     },
     "packages/publisher/nucleus": {
-      "project": ["src/**/*.ts!"]
+      "entry": ["spec/**/*.spec.ts"],
+      "project": ["src/**/*.ts!", "spec/**/*.ts"]
     },
     "packages/publisher/s3": {
       "entry": ["spec/**/*.spec.ts"],

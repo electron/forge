@@ -21,7 +21,7 @@ npm install --save-dev @electron-forge/plugin-vite
 
 You must provide two Vite configuration files: one for the main process in `vite.main.config.js`, and one for the renderer process in `vite.renderer.config.js`.
 
-For example, this is the [configuration](../configuration.mdx) taken from Forge's [Vite template](../../templates/vite.md):
+For example, this is the [configuration](../configuration.mdx) taken from Forge's [Vite template](../../templates/vite.mdx):
 
 <Tabs>
 <TabItem value="forge.config.js" label="forge.config.js">
@@ -121,12 +121,18 @@ If using the Vite template, this should be automatically set up for you.
 The main process and preload bundles are emitted with a `.cjs` extension, so Electron parses them as CommonJS even if your `package.json` has `"type": "module"`. Any preload path you build in the main process needs to use that extension too, for example `path.join(__dirname, 'preload.cjs')`.
 :::
 
+The main process and preload bundles are built as Node targets rather than browser bundles, so `process.env` is read at runtime instead of being inlined at build time. In the main process (and non-sandboxed preloads), Node globals such as `__dirname` and `import.meta.url` compile to working CommonJS. Sandboxed preloads, the default, have no `__filename` or `__dirname`, so `import.meta.url` and `import.meta.dirname` are `undefined` there. Preload bundles still inline `process.env.NODE_ENV`, so browser libraries drop their development builds.
+
+These builds use Vite's `ssr` environment, which reads `ssr.resolve` rather than the top-level `resolve`. If your main or preload Vite config sets `resolve.conditions` or `resolve.mainFields` and not their `ssr.resolve` counterparts, Forge copies them over for you.
+
+Vite's own handling of `new URL('./asset.png', import.meta.url)` only runs in browser builds, so for main and preload bundles Forge inlines the referenced file as a `data:` URL instead. This works for a plain string path; a path built from a template with variables is left as is.
+
 ### Compiler output
 
 While `electron-forge start` is running, the plugin adds a tab for every Vite
 build (each `build` target, such as the main process and preload scripts) and
 for every renderer dev server (its requests, HMR updates and errors) to Forge's
-[terminal UI](../../cli.md#terminal-ui), next to the `App` tab that shows the
+[terminal UI](../../cli.mdx#terminal-ui), next to the `App` tab that shows the
 Electron app's own output. Use `←`/`→` or the tab numbers to switch tabs, `a`
 for a merged view, `↑`/`↓` to scroll back, `r` to restart the Electron app and
 `q` (or `Ctrl+C`) to quit. When a build fails, the view switches to its tab
@@ -176,7 +182,7 @@ module.exports = {
 
 ### Native Node modules
 
-If you used the [Vite](../../templates/vite.md) template to create your application, native modules will mostly work out of the box. However, to avoid possible build issues, we recommend instructing Vite to load them as external packages:
+If you used the [Vite](../../templates/vite.mdx) template to create your application, native modules will mostly work out of the box. However, to avoid possible build issues, we recommend instructing Vite to load them as external packages:
 
 ```javascript title="vite.main.config.js"
 import { defineConfig } from 'vite';
