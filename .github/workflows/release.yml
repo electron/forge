@@ -115,7 +115,7 @@ jobs:
         run: yarn build
 
       - name: Publish
-        run: lerna publish from-package --force-publish --pre-dist-tag alpha --yes
+        run: yarn lerna publish from-package --force-publish --pre-dist-tag alpha --yes
 
       - name: Get version from lerna.json
         id: version
