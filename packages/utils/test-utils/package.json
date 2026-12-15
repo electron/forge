@@ -1,6 +1,6 @@
 {
   "name": "@electron-forge/test-utils",
-  "version": "8.1.0",
+  "version": "8.1.1",
   "type": "module",
   "description": "Helper utilities for the Electron Forge testsuite",
   "repository": "https://github.com/electron/forge",
