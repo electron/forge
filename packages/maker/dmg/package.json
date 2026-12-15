@@ -1,6 +1,6 @@
 {
   "name": "@electron-forge/maker-dmg",
-  "version": "8.1.0",
+  "version": "8.1.1",
   "type": "module",
   "description": "DMG maker for Electron Forge",
   "repository": "https://github.com/electron/forge",
