@@ -13,10 +13,10 @@ jump right in to Electron development.
 
 ---
 
-[Website](https://www.electronforge.io) |
+[Website](https://forge.electronjs.org/) |
 [Goals](#project-goals) |
 [Docs and Usage](#docs-and-usage) |
-[Configuration](https://www.electronforge.io/configuration) |
+[Configuration](https://forge.electronjs.org/config/configuration/) |
 [Support](https://github.com/electron/forge/blob/main/SUPPORT.md) |
 [Contributing](https://github.com/electron/forge/blob/main/CONTRIBUTING.md)
 
@@ -40,12 +40,12 @@ cd my-new-app
 npm start
 ```
 
-For more information on creating a new project from a template, [see our CLI documentation](https://www.electronforge.io/cli).
+For more information on creating a new project from a template, [see our CLI documentation](https://forge.electronjs.org/cli/).
 
 # Docs and Usage
 
 For Electron Forge documentation and usage you should check out our website:
-[electronforge.io](https://www.electronforge.io)
+[forge.electronjs.org](https://forge.electronjs.org/)
 
 # Project Goals
 
