@@ -1,4 +1,6 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 import { IForgeResolvableMaker } from '@electron-forge/shared-types';
@@ -9,6 +11,52 @@ import {
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { api } from '../../src/api/index';
+
+type EntryKind = 'file' | 'dir' | `symlink -> ${string}`;
+
+/**
+ * Maps every path under `root` to its type, and each symlink to its target,
+ * without following links.
+ */
+async function describeTree(root: string): Promise<Record<string, EntryKind>> {
+  const tree: Record<string, EntryKind> = {};
+  const walk = async (rel: string) => {
+    const full = path.join(root, rel);
+    const stat = await fs.promises.lstat(full);
+    if (stat.isSymbolicLink()) {
+      tree[rel] = `symlink -> ${await fs.promises.readlink(full)}`;
+    } else if (stat.isDirectory()) {
+      if (rel) tree[rel] = 'dir';
+      for (const name of await fs.promises.readdir(full)) {
+        await walk(rel ? path.join(rel, name) : name);
+      }
+    } else {
+      tree[rel] = 'file';
+    }
+  };
+  await walk('');
+  return tree;
+}
+
+/**
+ * Extracts with the platform's own tool, so the check doesn't rely on the
+ * code that made the archive.
+ */
+function extractZip(zipPath: string, dest: string) {
+  if (process.platform === 'darwin') {
+    execFileSync('ditto', ['-x', '-k', zipPath, dest]);
+  } else if (process.platform === 'win32') {
+    // Windows' bsdtar reads zips; Git's GNU tar on PATH does not
+    const tar = path.join(
+      process.env.SystemRoot ?? 'C:\\Windows',
+      'System32',
+      'tar.exe',
+    );
+    execFileSync(tar, ['-xf', zipPath, '-C', dest]);
+  } else {
+    execFileSync('unzip', ['-q', zipPath, '-d', dest]);
+  }
+}
 
 describe('Make', () => {
   const dir = path.resolve(import.meta.dirname, '..', 'fixture', 'api-tester');
@@ -47,6 +95,58 @@ describe('Make', () => {
     // spot check that the zip archive is greater than 50MB
     const { size } = await fs.promises.stat(artifactPath);
     expect(size).toBeGreaterThan(50 * 1024 * 1024);
+  });
+
+  it('makes a zip that extracts to the packaged app, symlinks included', async () => {
+    const [result] = await api.make({
+      dir,
+      fromPackage: true,
+      outDir,
+    });
+    const zipPath = result.artifacts.find((a) => a.endsWith('.zip'));
+    expect(zipPath).toBeDefined();
+
+    const packagedDir = path.join(
+      outDir,
+      `api-tester-${process.platform}-${process.arch}`,
+    );
+    // maker-zip zips the .app bundle on macOS and the whole folder elsewhere
+    let zipRoot = packagedDir;
+    if (process.platform === 'darwin') {
+      const [app] = (await fs.promises.readdir(packagedDir)).filter((name) =>
+        name.endsWith('.app'),
+      );
+      zipRoot = path.join(packagedDir, app);
+    }
+
+    const extractDir = await fs.promises.mkdtemp(
+      path.join(os.tmpdir(), 'forge-zip-roundtrip-'),
+    );
+    try {
+      extractZip(zipPath!, extractDir);
+      const extracted = path.join(extractDir, path.basename(zipRoot));
+
+      if (process.platform === 'darwin') {
+        const current = path.join(
+          extracted,
+          'Contents',
+          'Frameworks',
+          'Electron Framework.framework',
+          'Versions',
+          'Current',
+        );
+        expect(
+          (await fs.promises.lstat(current)).isSymbolicLink(),
+          'Electron Framework.framework/Versions/Current should be a symlink',
+        ).toBe(true);
+      }
+
+      expect(await describeTree(extracted)).toEqual(
+        await describeTree(zipRoot),
+      );
+    } finally {
+      await fs.promises.rm(extractDir, { recursive: true, force: true });
+    }
   });
 
   it('throws an error when given an unrecognized platform', async () => {
