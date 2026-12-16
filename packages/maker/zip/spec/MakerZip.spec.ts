@@ -147,6 +147,13 @@ describe('MakerZip', () => {
     },
   );
 
+  it('requires the zip binary except on Windows', () => {
+    const maker = new MakerZIP({}, []);
+    expect(maker.requiredExternalBinaries).toEqual(
+      process.platform === 'win32' ? [] : ['zip'],
+    );
+  });
+
   describe('macUpdateManifestBaseUrl', () => {
     it.each([['win32', 'mas', 'linux'] as const])(
       'should not make a network request on $platform',
