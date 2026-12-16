@@ -1,9 +1,11 @@
 import * as zlib from 'node:zlib';
 import os from 'node:os';
 import path from 'node:path';
+import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { Writable } from 'node:stream';
 
 import { writeJson } from '@electron-forge/core-utils';
+import type { MakerOptions } from '@electron-forge/maker-base';
 import { ForgeArch } from '@electron-forge/shared-types';
 import { zip } from 'cross-zip';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -232,6 +234,40 @@ describe('MakerZip', () => {
           'fake-darwin-app-1.2.3.zip',
         ),
       ]);
+    },
+  );
+
+  it.each(['darwin', 'mas'] as const)(
+    'uses cross-zip to preserve symlinks in a %s app',
+    async (platform) => {
+      const tempDir = await mkdtemp(path.join(os.tmpdir(), 'forge-zip-link-'));
+      try {
+        const zipDir = path.join(tempDir, appName + '.app');
+        const linkedDir = path.join(zipDir, 'Versions', 'A');
+        await mkdir(linkedDir, { recursive: true });
+        await symlink(
+          linkedDir,
+          path.join(zipDir, 'Versions', 'Current'),
+          process.platform === 'win32' ? 'junction' : 'dir',
+        );
+
+        const maker = new MakerZIP({}, []);
+        maker.ensureFile = vi.fn();
+        const [output] = await maker.make({
+          dir: tempDir,
+          makeDir,
+          appName,
+          targetArch,
+          targetPlatform: platform,
+          packageJSON,
+          forgeConfig: {} as MakerOptions['forgeConfig'],
+        });
+
+        expect(zlibMock.zipFiles).not.toHaveBeenCalled();
+        expect(zip).toHaveBeenCalledWith(zipDir, output, expect.anything());
+      } finally {
+        await rm(tempDir, { recursive: true, force: true });
+      }
     },
   );
 

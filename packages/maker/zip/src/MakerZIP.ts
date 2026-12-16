@@ -30,6 +30,11 @@ type SquirrelMacReleases = {
 
 async function zipDirectory(dir: string, output: string) {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true });
+  if (entries.some((entry) => entry.isSymbolicLink())) {
+    // zipFiles follows symlinks, while cross-zip keeps them on macOS and Linux.
+    await promisify(zip)(dir, output);
+    return;
+  }
 
   const baseName = path.basename(dir);
   const files: [string, string][] = [
