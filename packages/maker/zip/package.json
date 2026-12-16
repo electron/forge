@@ -19,7 +19,7 @@
     "@electron-forge/core-utils": "workspace:*",
     "@electron-forge/maker-base": "workspace:*",
     "@electron-forge/shared-types": "workspace:*",
-    "cross-zip": "^4.0.0"
+    "cross-zip": "^4.1.0"
   },
   "publishConfig": {
     "access": "public"

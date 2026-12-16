@@ -623,7 +623,7 @@ __metadata:
     "@electron-forge/core-utils": "workspace:*"
     "@electron-forge/maker-base": "workspace:*"
     "@electron-forge/shared-types": "workspace:*"
-    cross-zip: "npm:^4.0.0"
+    cross-zip: "npm:^4.1.0"
     vite: "catalog:"
     vitest: "catalog:"
   languageName: unknown
@@ -6816,10 +6816,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cross-zip@npm:^4.0.0":
-  version: 4.0.0
-  resolution: "cross-zip@npm:4.0.0"
-  checksum: 10c0/a4de23d6adda172aac4f26502aed9abb45cc12307e107c5d3da32dc2d0a872f1adb9bcafcc72583c705ae65279b1d257364c1ad015ecacd33d6336600b5ecaa3
+"cross-zip@npm:^4.1.0":
+  version: 4.1.0
+  resolution: "cross-zip@npm:4.1.0"
+  checksum: 10c0/245ec00a66cabf8f0042719819f03ab08c42585627a137abef0360738a7692b04b48283a4943e0602ca43130c8e754eb627b8aedd9655c46b315204af73a7b83
   languageName: node
   linkType: hard
 
