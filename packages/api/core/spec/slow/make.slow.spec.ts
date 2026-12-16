@@ -124,7 +124,12 @@ describe('Make', () => {
     );
     try {
       extractZip(zipPath!, extractDir);
-      const extracted = path.join(extractDir, path.basename(zipRoot));
+      // `zip -r -y` stores the base folder; on Windows, cross-zip's
+      // ZipFile.CreateFromDirectory stores only the folder's contents
+      const extracted =
+        process.platform === 'win32'
+          ? extractDir
+          : path.join(extractDir, path.basename(zipRoot));
 
       if (process.platform === 'darwin') {
         const current = path.join(
