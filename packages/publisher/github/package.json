@@ -1,6 +1,6 @@
 {
   "name": "@electron-forge/publisher-github",
-  "version": "8.1.1",
+  "version": "8.1.2",
   "type": "module",
   "description": "GitHub publisher for Electron Forge",
   "repository": "https://github.com/electron/forge",
