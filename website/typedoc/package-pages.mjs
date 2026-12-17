@@ -7,8 +7,8 @@
 //   command, the type you configure it with, and a table of every export
 //   with its kind and first sentence of documentation.
 // - Links in TSDoc comments to the old API site (js.electronforge.io) or to
-//   electronforge.io become links within this site, which
-//   `onBrokenLinks: 'throw'` then checks.
+//   the docs site (forge.electronjs.org, or the older electronforge.io)
+//   become links within this site, which `onBrokenLinks: 'throw'` then checks.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -274,9 +274,10 @@ export function load(app) {
             : match;
         },
       )
+      // https://forge.electronjs.org/config/makers/msix#usage
       // https://www.electronforge.io/config/makers/msix#usage
       .replace(
-        /\]\(https:\/\/(?:www\.)?electronforge\.io\/?([\w./-]*?)\/?(#[\w-]*)?\)/g,
+        /\]\(https:\/\/(?:(?:www\.)?electronforge\.io|forge\.electronjs\.org)\/?([\w./+-]*?)\/?(#[\w-]*)?\)/g,
         (_, route, hash = '') => `](/${route ? `${route}/` : ''}${hash})`,
       );
   });

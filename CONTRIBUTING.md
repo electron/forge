@@ -82,8 +82,9 @@ When changing the API documentation, here are some rules to keep in mind.
   - should be properly capitalized
   - should not be "This"
 
-For changes to the website ([electronforge.io](https://www.electronforge.io)), please file
-issues/pull requests at [its separate repository](https://github.com/electron-forge/electron-forge-docs).
+The website ([forge.electronjs.org](https://forge.electronjs.org/)) lives in this repository.
+Documentation pages are in the [`docs/`](docs) directory, and the site is built from them by the
+Docusaurus project in [`website/`](website), so please make documentation changes there.
 
 ## Changing the Code
 

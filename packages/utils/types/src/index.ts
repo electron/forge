@@ -211,7 +211,7 @@ export interface ForgeRebuildOptions extends Omit<
  * of them. Forge sets `dir`, `arch`, `platform`, `out` and `electronVersion`
  * itself, so those can't be configured here.
  *
- * @see [Electron Packager config](https://electronforge.io/config/configuration#electron-packager-config)
+ * @see [Electron Packager config](https://forge.electronjs.org/config/configuration/#electron-packager-config)
  */
 export interface ForgePackagerOptions extends Omit<
   ElectronPackagerOptions,
@@ -301,7 +301,7 @@ export interface ResolvedForgeConfig {
  * export default config;
  * ```
  *
- * @see [Configuration guide](https://electronforge.io/config/configuration)
+ * @see [Configuration guide](https://forge.electronjs.org/config/configuration/)
  */
 export type ForgeConfig = Partial<Omit<ResolvedForgeConfig, 'pluginInterface'>>;
 

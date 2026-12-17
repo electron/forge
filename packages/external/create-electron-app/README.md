@@ -1,7 +1,7 @@
 ## create-electron-app
 
 Create Electron App allows you to quickly bootstrap a new Electron app using
-[Electron Forge](https://electronforge.io).
+[Electron Forge](https://forge.electronjs.org/).
 
 ### Usage
 
