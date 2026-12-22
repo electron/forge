@@ -23,7 +23,7 @@ export interface MakerOptions {
   dir: string;
   /**
    * The directory you should put all your artifacts in (potentially in sub folders)
-   * NOTE: this directory is not guarunteed to already exist
+   * NOTE: this directory is not guaranteed to already exist
    */
   makeDir: string;
   /**

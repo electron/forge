@@ -471,7 +471,7 @@ export const listrPackage = (
             const targets = await targetsPromise;
             // Copy the resolved targets into the context for later
             ctx.targets = [...targets];
-            // If we are targetting a universal build we need to add the "fake"
+            // If we are targeting a universal build we need to add the "fake"
             // x64 and arm64 builds into the list of targets so that we can
             // show progress for those
             for (const target of targets) {

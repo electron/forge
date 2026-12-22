@@ -90,7 +90,7 @@ export default class PublisherBitbucket extends PublisherBase<PublisherBitbucket
         body: data,
       });
 
-      // We will get a 200 on the inital upload and a 201 if publishing over the same version
+      // We will get a 200 on the initial upload and a 201 if publishing over the same version
       if (response.status !== 200 && response.status !== 201) {
         throw new Error(
           `Unexpected response code from Bitbucket: ${response.status} ${response.statusText}\n\nBody:\n${await response.text()}`,
