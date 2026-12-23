@@ -75,7 +75,7 @@ async function startVerdaccio(): Promise<void> {
     verdaccioProcess = spawn('yarn', ['verdaccio', '--config', CONFIG_PATH], {
       cwd: FORGE_ROOT_DIR,
       // On Windows, detaching the child process will cause the Promise to hang
-      // On UNIX-based platforms, detatching it is necessary to successfully kill the Verdaccio server
+      // On UNIX-based platforms, detaching it is necessary to successfully kill the Verdaccio server
       detached: process.platform !== 'win32',
       shell: process.platform === 'win32',
     });

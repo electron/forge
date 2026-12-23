@@ -827,7 +827,7 @@ describe('WebpackConfigGenerator', () => {
   });
 
   describe('preprocessConfig', () => {
-    describe('when overriden in subclass', () => {
+    describe('when overridden in subclass', () => {
       const makeSubclass = () => {
         let invoked = 0;
 
