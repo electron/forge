@@ -1,7 +1,9 @@
 import path from 'node:path';
 
+import { getElectronVersion, readJson } from '@electron-forge/core-utils';
 import debug from 'debug';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
+import semver from 'semver';
 import type * as webpack from 'webpack';
 import webpackPkg from 'webpack';
 
@@ -390,13 +392,23 @@ export default class WebpackConfigGenerator {
       return null;
     }
 
+    const electronVersion = await getElectronVersion(
+      this.projectDir,
+      await readJson(path.join(this.projectDir, 'package.json')),
+    );
+
+    // `events`, `timers` and `url` modules were removed from preload sandbox in
+    // https://github.com/electron/electron/releases/tag/v45.0.0-alpha.10
+    const hasSandboxedNodeModules = semver.lt(
+      electronVersion,
+      '45.0.0-alpha.10',
+    );
+
     const externals = [
       'electron',
       'electron/renderer',
       'electron/common',
-      'events',
-      'timers',
-      'url',
+      ...(hasSandboxedNodeModules ? ['events', 'timers', 'url'] : []),
     ];
 
     const entry: webpack.Entry = {};

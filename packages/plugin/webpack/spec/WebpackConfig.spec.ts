@@ -1,7 +1,8 @@
 import path from 'node:path';
 
-import { describe, expect, it } from 'vitest';
-import { Configuration, Entry } from 'webpack';
+import { getElectronVersion } from '@electron-forge/core-utils';
+import { describe, expect, it, vi } from 'vitest';
+import { Configuration, Entry, ExternalsPlugin } from 'webpack';
 
 import {
   WebpackConfiguration,
@@ -12,6 +13,12 @@ import AssetRelocatorPatch from '../src/util/AssetRelocatorPatch';
 import WebpackConfigGenerator, {
   ConfigurationFactory,
 } from '../src/WebpackConfig';
+
+vi.mock(import('@electron-forge/core-utils'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  getElectronVersion: vi.fn().mockResolvedValue('45.0.0'),
+  readJson: () => ({}),
+}));
 
 const mockProjectDir = process.platform === 'win32' ? 'C:\\path' : '/path';
 
@@ -725,6 +732,49 @@ describe('WebpackConfigGenerator', () => {
       );
       expect(webpackConfig[0].target).toEqual('web');
       expect(webpackConfig[0].name).toEqual('preload');
+    });
+
+    describe('when externalizing sandboxed preload externals', () => {
+      const config = {
+        renderer: {
+          entryPoints: [{ name: 'main', preload: { js: 'preload.js' } }],
+        },
+      } as WebpackPluginConfig;
+      const getSandboxedPreloadExternals = async () => {
+        const generator = new WebpackConfigGenerator(
+          config,
+          mockProjectDir,
+          false,
+          3000,
+        );
+        const [webpackConfig] = await generator.getRendererConfig(
+          safeFirstRendererConfig(config.renderer),
+        );
+        return webpackConfig.plugins?.find(
+          (plugin) => plugin instanceof ExternalsPlugin,
+        )?.externals;
+      };
+
+      it('includes events, timers and url for Electron 44', async () => {
+        vi.mocked(getElectronVersion).mockResolvedValueOnce('44.0.0');
+        expect(await getSandboxedPreloadExternals()).toEqual([
+          'electron',
+          'electron/renderer',
+          'electron/common',
+          'events',
+          'timers',
+          'url',
+        ]);
+      });
+
+      it('does not include events, timers and url for Electron 45', async () => {
+        vi.mocked(getElectronVersion).mockResolvedValueOnce('45.0.0');
+        expect(await getSandboxedPreloadExternals()).toEqual([
+          'electron',
+          'electron/renderer',
+          'electron/common',
+        ]);
+      });
     });
 
     it('generates up to 4 rendererConfigs instead of 1 per entrypoint', async () => {
