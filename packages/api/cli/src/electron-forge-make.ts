@@ -4,14 +4,14 @@ import { styleText } from 'node:util';
 import { initializeProxy } from '@electron/get';
 import { api, MakeOptions } from '@electron-forge/core';
 import { resolveWorkingDir } from '@electron-forge/core-utils';
-import { Option, program } from 'commander';
+import { Command, Option, OptionValues } from 'commander';
 
 import './util/terminate.js';
 import packageJSON from '../package.json' with { type: 'json' };
 
-export async function getMakeOptions(): Promise<MakeOptions> {
-  let workingDir: string;
-  program
+export function createMakeCommand(): Command {
+  const command = new Command();
+  command
     .version(
       packageJSON.version,
       '-V, --version',
@@ -44,14 +44,14 @@ export async function getMakeOptions(): Promise<MakeOptions> {
       '--targets [targets]',
       `Override your ${styleText('green', 'make')} targets for this run.`,
     )
-    .allowUnknownOption(true)
-    .action((dir) => {
-      workingDir = resolveWorkingDir(dir, false);
-    })
-    .parse(process.argv);
+    .allowUnknownOption(true);
+  return command;
+}
 
-  const options = program.opts();
-
+export function getMakeOptions(
+  dir: string,
+  options: OptionValues,
+): MakeOptions {
   if (options.skipPackage) {
     console.error(
       styleText('yellow', '⚠'),
@@ -60,7 +60,7 @@ export async function getMakeOptions(): Promise<MakeOptions> {
   }
 
   const makeOpts: MakeOptions = {
-    dir: workingDir!,
+    dir,
     interactive: true,
     fromPackage: Boolean(options.fromPackage || options.skipPackage),
   };
@@ -78,12 +78,12 @@ export async function getMakeOptions(): Promise<MakeOptions> {
 if (import.meta.url.startsWith('file:')) {
   const modulePath = url.fileURLToPath(import.meta.url);
   if (process.argv[1] === modulePath) {
-    (async () => {
-      const makeOpts = await getMakeOptions();
-
-      initializeProxy();
-
-      await api.make(makeOpts);
-    })();
+    await createMakeCommand()
+      .action(async (targetDir, options) => {
+        const dir = resolveWorkingDir(targetDir, false);
+        initializeProxy();
+        await api.make(getMakeOptions(dir, options));
+      })
+      .parseAsync(process.argv);
   }
 }

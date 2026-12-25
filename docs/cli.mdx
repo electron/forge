@@ -171,6 +171,8 @@ npm run make -- --arch="ia32,x64"
 
 This command will attempt to package, make, and release the Forge application to the publish targets defined in your Forge config.
 
+The [Make](#make) flags can go before or after the project directory. For example, `electron-forge release --arch arm64 ./desktop` uses the configuration and makers from `./desktop`. Use `--targets` to select makers and `--target` to select publishers.
+
 If your distributables were already built by a previous Make run (for example, by other jobs in your CI pipeline), use the `--from-make` flag to release them without rebuilding. See [Releasing from CI](#releasing-from-ci) below.
 
 #### Options
