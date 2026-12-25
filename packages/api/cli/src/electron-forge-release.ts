@@ -4,25 +4,14 @@ import { styleText } from 'node:util';
 import { initializeProxy } from '@electron/get';
 import { api, ReleaseOptions } from '@electron-forge/core';
 import { resolveWorkingDir } from '@electron-forge/core-utils';
-import { Option, program } from 'commander';
+import { Option } from 'commander';
 
 import './util/terminate.js';
-import packageJSON from '../package.json' with { type: 'json' };
 
-import { getMakeOptions } from './electron-forge-make.js';
+import { createMakeCommand, getMakeOptions } from './electron-forge-make.js';
 
 export async function runRelease(): Promise<void> {
-  program
-    .version(
-      packageJSON.version,
-      '-V, --version',
-      'Output the current version.',
-    )
-    .helpOption('-h, --help', 'Output usage information.')
-    .argument(
-      '[dir]',
-      'Directory to run the command in. (default: current directory)',
-    )
+  await createMakeCommand()
     .option(
       '--target [target[,target...]]',
       'A comma-separated list of deployment targets. (default: all publishers in your Forge config)',
@@ -30,12 +19,6 @@ export async function runRelease(): Promise<void> {
     .option(
       '--from-make',
       `Release the distributables from a previous ${styleText('green', 'make')} run, instead of packaging and making the Electron application again.`,
-    )
-    // `--from-package` is declared here so that it shows up in the help
-    // output; it is parsed with the other make options by getMakeOptions().
-    .option(
-      '--from-package',
-      `Make and release distributables from the output of a previous ${styleText('green', 'package')} run, instead of packaging the Electron application again.`,
     )
     // `--dry-run` and `--from-dry-run` are deprecated. They are hidden from
     // the help output and print a deprecation warning when used.
@@ -51,10 +34,8 @@ export async function runRelease(): Promise<void> {
         'Deprecated: use --from-make instead.',
       ).hideHelp(),
     )
-    .allowUnknownOption(true)
-    .action(async (targetDir) => {
+    .action(async (targetDir, options) => {
       const dir = resolveWorkingDir(targetDir);
-      const options = program.opts();
 
       if (options.dryRun) {
         console.error(
@@ -73,6 +54,7 @@ export async function runRelease(): Promise<void> {
 
       const releaseOpts: ReleaseOptions = {
         dir,
+        makeOptions: getMakeOptions(dir, options),
         interactive: true,
         fromMake: Boolean(options.fromMake || options.fromDryRun),
         dryRun: Boolean(options.dryRun),
@@ -80,11 +62,9 @@ export async function runRelease(): Promise<void> {
       if (options.target)
         releaseOpts.publishTargets = options.target.split(',');
 
-      releaseOpts.makeOptions = await getMakeOptions();
-
       await api.release(releaseOpts);
     })
-    .parse(process.argv);
+    .parseAsync(process.argv);
 }
 
 // NOTE: this is a hack that exists because Node.js didn't add import.meta.main
