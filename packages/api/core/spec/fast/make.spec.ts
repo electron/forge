@@ -1,8 +1,10 @@
 import * as path from 'node:path';
 
+import { MakerBase, MakerOptions } from '@electron-forge/maker-base';
 import { PluginBase } from '@electron-forge/plugin-base';
 import {
   ForgeMultiHookMap,
+  ForgePlatform,
   ResolvedForgeConfig,
 } from '@electron-forge/shared-types';
 import { packager } from '@electron/packager';
@@ -143,6 +145,46 @@ describe('make', () => {
     });
 
     expect(results[0].artifacts).toEqual(['from config']);
+  });
+
+  describe('resolved executable name', () => {
+    const appDir = path.join(fixtureDir, 'app-with-custom-maker-config');
+
+    class CaptureMaker extends MakerBase<Record<string, never>> {
+      name = 'capture';
+      defaultPlatforms: ForgePlatform[] = ['linux'];
+      isSupportedOnCurrentPlatform() {
+        return true;
+      }
+      async make({ executableName }: MakerOptions): Promise<string[]> {
+        return [executableName ?? 'missing'];
+      }
+    }
+
+    afterEach(() => {
+      unregisterForgeConfigForDirectory(appDir);
+    });
+
+    it.each([
+      [undefined, 'test'],
+      ['My Custom Binary', 'My Custom Binary'],
+      ['custom:binary', 'custom-binary'],
+    ])(
+      'passes the normalized executable name for %s',
+      async (name, expected) => {
+        registerForgeConfigForDirectory(appDir, {
+          packagerConfig: { executableName: name },
+          makers: [new CaptureMaker({})],
+        });
+        const results = await make({
+          arch: 'x64',
+          dir: appDir,
+          platform: 'linux',
+          fromPackage: true,
+        });
+        expect(results[0].artifacts).toEqual([expected]);
+      },
+    );
   });
 
   it('throws an error if the name is not a string', async () => {

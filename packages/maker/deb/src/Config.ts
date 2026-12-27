@@ -150,7 +150,7 @@ export interface MakerDebConfigOptions {
    * Relative path to the executable that will act as binary for the application, used in the Exec
    * field of the desktop specification.
    *
-   * Defaults to options.name
+   * Defaults to the executable name resolved from the Electron Packager configuration.
    */
   bin?: string;
   /**
