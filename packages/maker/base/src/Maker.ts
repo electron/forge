@@ -31,6 +31,11 @@ export interface MakerOptions {
    */
   appName: string;
   /**
+   * The executable basename resolved from the Packager configuration, without
+   * platform-specific suffixes such as .exe.
+   */
+  executableName?: string;
+  /**
    * The target platform you should make for
    */
   targetPlatform: ForgePlatform;

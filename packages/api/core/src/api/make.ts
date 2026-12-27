@@ -325,6 +325,11 @@ export const listrMake = (
                 packageJSON.name,
               { replacement: '-' },
             );
+            const executableName = forgeConfig.packagerConfig.executableName
+              ? filenamify(forgeConfig.packagerConfig.executableName, {
+                  replacement: '-',
+                })
+              : appName;
             const outputs: ForgeMakeResult[] = [];
             ctx.outputs = outputs;
 
@@ -365,6 +370,7 @@ export const listrMake = (
                         await uniqMaker.prepareConfig(targetArch);
                         const artifacts = await uniqMaker.make({
                           appName,
+                          executableName,
                           forgeConfig,
                           packageJSON,
                           targetArch,

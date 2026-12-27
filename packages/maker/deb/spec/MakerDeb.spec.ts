@@ -40,7 +40,7 @@ describe('MakerDeb', () => {
     expect(vi.mocked(installer)).toHaveBeenCalledOnce();
     expect(vi.mocked(installer)).toHaveBeenCalledWith({
       arch: debianArch(process.arch as ForgeArch),
-      options: {},
+      options: { bin: appName },
       src: dir,
       dest: path.join(makeDir, 'deb', process.arch),
       rename: undefined,
@@ -71,12 +71,51 @@ describe('MakerDeb', () => {
     expect(vi.mocked(installer)).toHaveBeenCalledWith({
       arch: debianArch(process.arch as ForgeArch),
       options: {
+        bin: appName,
         productName: 'Debian',
       },
       src: dir,
       dest: path.join(makeDir, 'deb', process.arch),
       rename: undefined,
     });
+  });
+
+  it('uses the executable name resolved during packaging', async () => {
+    const maker = new MakerDeb({}, []);
+    maker.ensureDirectory = vi.fn();
+    await maker.prepareConfig(targetArch);
+    await (maker.make as MakeFunction)({
+      dir,
+      makeDir,
+      appName,
+      executableName: 'custom-binary',
+      targetArch,
+      packageJSON,
+    });
+
+    expect(vi.mocked(installer)).toHaveBeenCalledWith(
+      expect.objectContaining({ options: { bin: 'custom-binary' } }),
+    );
+  });
+
+  it('preserves an explicitly configured installer binary', async () => {
+    const config = { options: { bin: 'custom/path' } };
+    const maker = new MakerDeb(config, []);
+    maker.ensureDirectory = vi.fn();
+    await maker.prepareConfig(targetArch);
+    await (maker.make as MakeFunction)({
+      dir,
+      makeDir,
+      appName,
+      executableName: 'custom-binary',
+      targetArch,
+      packageJSON,
+    });
+
+    expect(vi.mocked(installer)).toHaveBeenCalledWith(
+      expect.objectContaining({ options: { bin: 'custom/path' } }),
+    );
+    expect(config).toEqual({ options: { bin: 'custom/path' } });
   });
 });
 

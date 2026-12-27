@@ -40,7 +40,13 @@ export default class MakerDeb extends MakerBase<MakerDebConfig> {
     return this.isInstalled('electron-installer-debian');
   }
 
-  async make({ dir, makeDir, targetArch }: MakerOptions): Promise<string[]> {
+  async make({
+    dir,
+    makeDir,
+    targetArch,
+    appName,
+    executableName,
+  }: MakerOptions): Promise<string[]> {
     // @ts-expect-error: this package has no types
     const { default: installer } = await import('electron-installer-debian');
 
@@ -48,8 +54,11 @@ export default class MakerDeb extends MakerBase<MakerDebConfig> {
 
     await this.ensureDirectory(outDir);
     const { packagePaths } = await installer({
-      options: {},
       ...this.config,
+      options: {
+        ...this.config.options,
+        bin: this.config.options?.bin ?? executableName ?? appName,
+      },
       arch: debianArch(targetArch),
       src: dir,
       dest: outDir,
