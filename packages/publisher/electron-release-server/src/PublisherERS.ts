@@ -6,7 +6,6 @@ import {
 } from '@electron-forge/publisher-base';
 import { ForgeArch, ForgePlatform } from '@electron-forge/shared-types';
 import debug from 'debug';
-import FormData from 'form-data';
 import fs from 'graceful-fs';
 
 import { PublisherERSConfig } from './Config.js';
@@ -182,20 +181,16 @@ export default class PublisherERS extends PublisherBase<PublisherERSConfig> {
           artifactForm.append('token', token);
           artifactForm.append('version', `${packageJSON.version}_${flavor}`);
           artifactForm.append('platform', platform);
-          // see https://github.com/form-data/form-data/issues/426
-          const fileOptions = {
-            knownLength: fs.statSync(artifactPath).size,
-          };
           artifactForm.append(
             'file',
-            fs.createReadStream(artifactPath),
-            fileOptions,
+            await fs.openAsBlob(artifactPath),
+            path.basename(artifactPath),
           );
 
+          // fetch sets the multipart Content-Type header (with its boundary)
           await authFetch('api/asset', {
             method: 'POST',
             body: artifactForm,
-            headers: artifactForm.getHeaders(),
           });
           d('upload successful for asset:', artifactPath);
           uploaded += 1;

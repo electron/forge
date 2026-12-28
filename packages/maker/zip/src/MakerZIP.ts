@@ -29,6 +29,10 @@ export default class MakerZIP extends MakerBase<MakerZIPConfig> {
 
   defaultPlatforms: ForgePlatform[] = ['darwin', 'mas', 'win32', 'linux'];
 
+  // cross-zip shells out to `zip` everywhere except Windows, which uses PowerShell.
+  requiredExternalBinaries: string[] =
+    process.platform === 'win32' ? [] : ['zip'];
+
   isSupportedOnCurrentPlatform(): boolean {
     return true;
   }

@@ -4,7 +4,6 @@ import {
   PublisherBase,
   PublisherOptions,
 } from '@electron-forge/publisher-base';
-import FormData from 'form-data';
 import fs from 'graceful-fs';
 
 import { PublisherBitbucketConfig } from './Config.js';
@@ -49,7 +48,11 @@ export default class PublisherBitbucket extends PublisherBase<PublisherBitbucket
       const data = new FormData();
 
       for (const artifactPath of makeResult.artifacts) {
-        data.append('files', fs.createReadStream(artifactPath));
+        data.append(
+          'files',
+          await fs.openAsBlob(artifactPath),
+          path.basename(artifactPath),
+        );
       }
 
       // If we are not supposed to override an existing version, we'll check check if any of

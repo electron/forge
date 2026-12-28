@@ -7,7 +7,7 @@ Pre-requisites:
 * Windows machine
 * Linux machine with `mono` and `wine` installed.
 
-Configuration options are documented in [`MakerSquirrelConfig`](https://js.electronforge.io/interfaces/_electron-forge_maker-squirrel.MakerSquirrelConfig.html).
+Configuration options are documented in [`MakerSquirrelConfig`](https://forge.electronjs.org/api/maker-squirrel/interfaces/MakerSquirrelConfig/).
 
 ```javascript
 // forge.config.js

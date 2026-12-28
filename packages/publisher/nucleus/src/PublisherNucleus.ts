@@ -6,7 +6,6 @@ import {
   PublisherOptions,
 } from '@electron-forge/publisher-base';
 import debug from 'debug';
-import FormData from 'form-data';
 
 import { PublisherNucleusConfig } from './Config.js';
 
@@ -57,7 +56,11 @@ export default class PublisherNucleus extends PublisherBase<PublisherNucleusConf
       for (const artifactPath of makeResult.artifacts) {
         // Skip the RELEASES file, it is automatically generated on the server
         if (path.basename(artifactPath).toLowerCase() === 'releases') continue;
-        data.append(`file${artifactIdx}`, fs.createReadStream(artifactPath));
+        data.append(
+          `file${artifactIdx}`,
+          await fs.openAsBlob(artifactPath),
+          path.basename(artifactPath),
+        );
         artifactIdx += 1;
       }
 

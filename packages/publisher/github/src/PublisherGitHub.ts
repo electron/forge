@@ -11,6 +11,7 @@ import {
 import { ForgeMakeResult } from '@electron-forge/shared-types';
 import { RequestError } from '@octokit/request-error';
 import { GetResponseDataTypeFromEndpointMethod } from '@octokit/types';
+import debug from 'debug';
 import mime from 'mime-types';
 
 import { PublisherGitHubConfig } from './Config.js';
@@ -18,6 +19,8 @@ import GitHub from './util/github.js';
 import NoReleaseError from './util/no-release-error.js';
 
 import type { Octokit } from '@octokit/rest';
+
+const d = debug('electron-forge:publisher:github');
 
 interface GitHubRelease {
   tag_name: string;
@@ -147,8 +150,7 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
         }
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      this.knownReleases.set(releaseName, release!);
+      this.knownReleases.set(releaseName, release);
 
       const artifactPaths = artifacts.flatMap((artifact) => artifact.artifacts);
       const artifactSizes = await Promise.all(
@@ -181,6 +183,15 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
         }
       };
 
+      // The release may be reused by later `publish()` calls in this process
+      // (see `knownReleases`), so its asset list is kept in sync with what we
+      // upload and delete below.
+      const assets = release.assets;
+      // Names claimed by an upload in this call. Several make results can
+      // share a file name (e.g. `RELEASES.json` for each macOS architecture),
+      // and a release can only hold one asset per name, so the first one wins.
+      const claimedNames = new Set<string>();
+
       await Promise.all(
         artifactPaths.map(async (artifactPath, index) => {
           const done = () => {
@@ -189,8 +200,19 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
           };
           const artifactName = path.basename(artifactPath);
           const sanitizedArtifactName = GitHub.sanitizeName(artifactName);
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-          const asset = release!.assets.find(
+          const skip = () => {
+            // Count skipped assets as fully uploaded so the percentage still totals 100%.
+            reportProgress(artifactSizes[index]);
+            return done();
+          };
+          if (claimedNames.has(sanitizedArtifactName)) {
+            d(
+              `skipping ${artifactPath}: another artifact named ${sanitizedArtifactName} is already being uploaded`,
+            );
+            return skip();
+          }
+          claimedNames.add(sanitizedArtifactName);
+          const asset = assets.find(
             (item: OctokitReleaseAsset) => item.name === sanitizedArtifactName,
           );
           if (asset !== undefined) {
@@ -200,10 +222,9 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
                 repo: config.repository.name,
                 asset_id: asset.id,
               });
+              assets.splice(assets.indexOf(asset), 1);
             } else {
-              // Count skipped assets as fully uploaded so the percentage still totals 100%.
-              reportProgress(artifactSizes[index]);
-              return done();
+              return skip();
             }
           }
           try {
@@ -212,10 +233,8 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
               .repos.uploadReleaseAsset({
                 owner: config.repository.owner,
                 repo: config.repository.name,
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-                release_id: release!.id,
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-                url: release!.upload_url,
+                release_id: release.id,
+                url: release.upload_url,
                 // https://github.com/octokit/rest.js/issues/1645
                 data: progressStream(
                   artifactPath,
@@ -228,6 +247,7 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
                 },
                 name: artifactName,
               });
+            assets.push(uploadedAsset);
             if (uploadedAsset.name !== sanitizedArtifactName) {
               // There's definitely a bug with GitHub.sanitizeName
               console.warn(
@@ -242,10 +262,10 @@ export default class PublisherGitHub extends PublisherBase<PublisherGitHubConfig
             // If an asset with that name already exists, it's either a bug with GitHub.sanitizeName
             // where it did not sanitize the artifact name in the same way as GitHub did, or there
             // was simply a race condition with uploading artifacts with the same name
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             if (
               err instanceof RequestError &&
               err.status === 422 &&
+              // oxlint-disable-next-line typescript/no-explicit-any
               (err.response?.data as any)?.errors?.[0].code === 'already_exists'
             ) {
               console.error(

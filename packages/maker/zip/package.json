@@ -1,6 +1,6 @@
 {
   "name": "@electron-forge/maker-zip",
-  "version": "8.0.1",
+  "version": "8.1.2",
   "type": "module",
   "description": "ZIP maker for Electron Forge",
   "repository": "https://github.com/electron/forge",
@@ -19,7 +19,7 @@
     "@electron-forge/core-utils": "workspace:*",
     "@electron-forge/maker-base": "workspace:*",
     "@electron-forge/shared-types": "workspace:*",
-    "cross-zip": "^4.0.0"
+    "cross-zip": "^4.1.0"
   },
   "publishConfig": {
     "access": "public"

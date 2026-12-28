@@ -58,6 +58,8 @@ We recommend using JavaScript for your config file since it enables conditional 
 
 ## Configuration options
 
+Every option is optional. The [`ForgeConfig`](/api/shared-types/type-aliases/ForgeConfig/) API page lists them with their types.
+
 <Tabs>
 <TabItem value="forge.config.js" label="forge.config.js">
 
@@ -105,7 +107,7 @@ All properties in your Forge configuration are optional. Initializing your proje
 
 ### Electron Packager config
 
-The top level property `packagerConfig` on the configuration object maps directly to the options sent to [`@electron/packager`](https://github.com/electron/packager) during the [Package](../cli.md#package) step of Electron Forge's build process
+The top level property `packagerConfig` on the configuration object maps directly to the options sent to [`@electron/packager`](https://github.com/electron/packager) during the [Package](../cli.mdx#package) step of Electron Forge's build process
 
 This configuration allows you customize how `@electron/packager` bundles your Electron-based application source code into a packaged application ready for distribution.
 
@@ -127,12 +129,12 @@ You can not override the `dir`, `arch`, `platform`, `out` or `electronVersion` o
 
 If you want to specify a platform/architecture combination for any build command (Package, Make, or Publish), you can specify `--arch` and `--platform` flags using the Forge CLI (e.g. `npm run make --arch=arm64`).
 
-See the [Build commands](../cli.md#build-commands) documentation for more details.
+See the [Build commands](../cli.mdx#build-commands) documentation for more details.
 :::
 
 ### Electron Rebuild config
 
-The top level property `rebuildConfig` on the configuration object maps directly to the options sent to [`@electron/rebuild`](https://github.com/electron/rebuild) during both the [Package](../cli.md#package) and [Start](../cli.md#start) commands in Electron Forge.
+The top level property `rebuildConfig` on the configuration object maps directly to the options sent to [`@electron/rebuild`](https://github.com/electron/rebuild) during both the [Package](../cli.mdx#package) and [Start](../cli.mdx#start) commands in Electron Forge.
 
 This configuration allows you to customize how Electron Forge rebuilds your project's [native Node.js modules](https://www.electronjs.org/docs/latest/tutorial/using-native-node-modules) against the Node.js version bundled in your app's Electron version.
 
@@ -152,9 +154,9 @@ The required `buildPath` and `electronVersion` options for `@electron/rebuild` a
 
 ### Makers
 
-The top-level `makers` property on the configuration object is an array of maker configurations. Each maker will generate a distributable artifact for your packaged application in the [Make](../cli.md#make) step (e.g. [Squirrel.Windows](makers/squirrel.windows.md) on Windows or [DMG](makers/dmg.mdx) on macOS).
+The top-level `makers` property on the configuration object is an array of maker configurations. Each maker will generate a distributable artifact for your packaged application in the [Make](../cli.mdx#make) step (e.g. [Squirrel.Windows](makers/squirrel.windows.mdx) on Windows or [DMG](makers/dmg.mdx) on macOS).
 
-Check out the [Makers](makers/index.mdx) documentation for all official makers and their config options, and the[Writing Makers](../advanced/extending-electron-forge/writing-makers.md) guide for implementing your own Make step build targets.
+Check out the [Makers](makers/index.mdx) documentation for all official makers and their config options, and the[Writing Makers](../advanced/extending-electron-forge/writing-makers.mdx) guide for implementing your own Make step build targets.
 
 ```javascript title="forge.config.js"
 module.exports = {
@@ -169,9 +171,9 @@ module.exports = {
 
 ### Publishers
 
-The top level property `publishers` on the configuration object is an array of publisher configurations. Each publisher provides a publish target for your distributable (e.g. [GitHub](publishers/github.md) or [S3](publishers/s3.mdx)).
+The top level property `publishers` on the configuration object is an array of publisher configurations. Each publisher provides a publish target for your distributable (e.g. [GitHub](publishers/github.mdx) or [S3](publishers/s3.mdx)).
 
-Check out the [Publishers](publishers/index.md) documentation for all official publishers and their config options, and the [Writing Publishers](../advanced/extending-electron-forge/writing-publishers.md) guide for implementing your own custom Publish targets.
+Check out the [Publishers](publishers/index.mdx) documentation for all official publishers and their config options, and the [Writing Publishers](../advanced/extending-electron-forge/writing-publishers.mdx) guide for implementing your own custom Publish targets.
 
 ```javascript title="forge.config.js"
 module.exports = {
@@ -194,15 +196,15 @@ module.exports = {
 
 ### Plugins
 
-The top level property `plugins` on the configuration object is an array of plugin configurations. Electron Forge plugins can hook into any point in its lifecycle and provide additional functionality (e.g. the [Webpack Plugin](plugins/webpack.mdx) will integrate webpack bundling into the build lifecycle, and the [Electronegativity Plugin](plugins/electronegativity.md) will identify security anti-patterns in your app).
+The top level property `plugins` on the configuration object is an array of plugin configurations. Electron Forge plugins can hook into any point in its lifecycle and provide additional functionality (e.g. the [Webpack Plugin](plugins/webpack.mdx) will integrate webpack bundling into the build lifecycle, and the [Electronegativity Plugin](plugins/electronegativity.mdx) will identify security anti-patterns in your app).
 
-Check out the [Plugins](plugins/index.md) documentation for all possible plugins and their config options, and the [Writing Plugins](../advanced/extending-electron-forge/writing-plugins.md) guide for implementing your own custom Forge plugins.
+Check out the [Plugins](plugins/index.mdx) documentation for all possible plugins and their config options, and the [Writing Plugins](../advanced/extending-electron-forge/writing-plugins.mdx) guide for implementing your own custom Forge plugins.
 
 ### Hooks
 
-The top level property `hooks` on the configuration object is an object containing hooks that can be used to insert custom logic during the [Build Lifecycle](../core-concepts/build-lifecycle.md).
+The top level property `hooks` on the configuration object is an object containing hooks that can be used to insert custom logic during the [Build Lifecycle](../core-concepts/build-lifecycle.mdx).
 
-Check out the [Hooks](hooks.md) documentation for all possible hooks and their config options.
+Check out the [Hooks](hooks.mdx) documentation for all possible hooks and their config options.
 
 ### Build identifiers
 

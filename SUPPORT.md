@@ -1,6 +1,6 @@
 # Support for Electron Forge
 
-If you have questions about usage, check out the [website](https://www.electronforge.io/).
+If you have questions about usage, check out the [website](https://forge.electronjs.org/).
 
 ## Troubleshooting
 

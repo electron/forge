@@ -7,6 +7,7 @@ export interface MakerWixConfig extends Omit<
   | 'description'
   | 'name'
   | 'version'
+  | 'arch'
   | 'manufacturer'
   | 'exe'
 > {
@@ -28,6 +29,10 @@ export interface MakerWixConfig extends Omit<
    * @defaultValue The `version` field in package.json
    */
   version?: string;
+  /**
+   * The target architecture
+   */
+  arch?: MSICreatorOptions['arch'] | 'arm64';
   /**
    * The app's manufacturer
    *

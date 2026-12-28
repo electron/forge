@@ -1,0 +1,8 @@
+{
+  "config": {
+    // Every page here is MDX, where `{...}` is a JavaScript expression (e.g. a
+    // `{/* #heading-id */}` or `{/* comment */}`) and the MDX compiler already
+    // rejects stray braces when the website builds.
+    "no-curly-braces": false,
+  },
+}

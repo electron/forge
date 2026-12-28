@@ -1,6 +1,6 @@
 {
   "name": "@electron-forge/publisher-bitbucket",
-  "version": "8.0.1",
+  "version": "8.1.2",
   "type": "module",
   "description": "Bitbucket publisher for Electron Forge",
   "repository": "https://github.com/electron/forge",
@@ -11,9 +11,12 @@
   "engines": {
     "node": ">= 22.13.0"
   },
+  "devDependencies": {
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
   "dependencies": {
     "@electron-forge/publisher-base": "workspace:*",
-    "form-data": "^4.0.0",
     "graceful-fs": "^4.2.11"
   },
   "publishConfig": {
