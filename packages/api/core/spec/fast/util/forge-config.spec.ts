@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import findConfig, {
   defaultForgeConfig,
   forgeConfigIsValidFilePath,
+  fromBuildIdentifier,
   registerForgeConfigForDirectory,
   unregisterForgeConfigForDirectory,
 } from '../../../src/util/forge-config.js';
@@ -40,6 +41,29 @@ describe('findConfig', () => {
       path.resolve(import.meta.dirname, '../../fixture/dummy_js_conf'),
     )) as ResolveUndefConfig;
     expect(conf.topLevelUndef).toEqual(undefined);
+  });
+
+  it('should allow null values in Forge config and fromBuildIdentifier maps', async () => {
+    type NullValueConfig = ResolvedForgeConfig & {
+      packagerConfig: { osxSign: null };
+      icon: null;
+    };
+    const fixturePath = path.resolve(
+      import.meta.dirname,
+      '../../fixture/dummy_app',
+    );
+    try {
+      registerForgeConfigForDirectory(fixturePath, {
+        buildIdentifier: 'stable',
+        packagerConfig: { osxSign: null },
+        icon: fromBuildIdentifier({ beta: './beta.ico', stable: null }),
+      } as unknown as Parameters<typeof registerForgeConfigForDirectory>[1]);
+      const conf = (await findConfig(fixturePath)) as NullValueConfig;
+      expect(conf.packagerConfig.osxSign).toBeNull();
+      expect(conf.icon).toBeNull();
+    } finally {
+      unregisterForgeConfigForDirectory(fixturePath);
+    }
   });
 
   it('should leave arrays intact', async () => {

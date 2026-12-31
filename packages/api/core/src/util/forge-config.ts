@@ -39,6 +39,7 @@ const proxify = <T extends ProxiedObject>(
 
   for (const [key, val] of Object.entries(proxifiedObject)) {
     if (
+      val !== null &&
       typeof val === 'object' &&
       (val.constructor === Object || val.constructor === Array) &&
       key !== 'pluginInterface' &&
