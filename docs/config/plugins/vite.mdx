@@ -168,6 +168,36 @@ module.exports = {
 };
 ```
 
+### Node integration in a renderer
+
+By default, Vite treats each renderer as a browser. If a window already uses
+Node integration, opt in on its `renderer` entry in the Vite plugin config:
+
+```javascript title="forge.config.js"
+const renderer = [
+  {
+    name: 'main_window',
+    config: 'vite.renderer.config.mjs',
+    nodeIntegration: true
+  }
+];
+```
+
+That renderer can import Node.js built-ins (such as `path` or `node:fs/promises`)
+and Electron renderer APIs (such as `import { ipcRenderer } from 'electron'`).
+The dev server and packaged bundles load them through the window's `require`
+at runtime. Leave these modules out of `build.rolldownOptions.external`: bare
+ES module imports cannot be resolved by Chromium.
+
+:::warning
+
+Forge does not change `BrowserWindow` preferences. The matching window must
+have `nodeIntegration: true` and `contextIsolation: false` in `webPreferences`.
+This disables sandboxing. **Never load untrusted content in such a window.**
+Prefer a sandboxed renderer with a preload script and `contextBridge` whenever possible.
+
+:::
+
 ### Native Node modules
 
 If you used the [Vite](../../templates/vite.mdx) template to create your application, native modules will mostly work out of the box. However, to avoid possible build issues, we recommend instructing Vite to load them as external packages:

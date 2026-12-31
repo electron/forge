@@ -66,3 +66,14 @@ module.exports = {
 This is off by default, so main process changes otherwise only take effect when
 you type `rs` in the terminal or restart `electron-forge start`. The option has
 no effect when packaging.
+
+### Node integration in a renderer
+
+Set `nodeIntegration: true` on an individual `renderer` entry to import Node.js
+built-ins and Electron APIs in that renderer during development and after
+packaging. This is off by default. Forge does not change the window's runtime
+preferences. The corresponding `BrowserWindow` must enable `nodeIntegration`
+and disable `contextIsolation`.
+
+Only use this with trusted local content. Prefer a sandboxed renderer and a
+preload script exposing a narrow API through `contextBridge`.
