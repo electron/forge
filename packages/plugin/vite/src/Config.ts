@@ -25,6 +25,13 @@ export interface VitePluginRendererConfig {
    * Vite config file path.
    */
   config: string;
+  /**
+   * Resolve Node.js and Electron built-ins through the renderer's `require`.
+   * Enable this only for trusted local content in a window with
+   * `nodeIntegration: true` and `contextIsolation: false`.
+   * @defaultValue `false`
+   */
+  nodeIntegration?: boolean;
 }
 
 export interface VitePluginConfig {
