@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { ForgeMakeResult } from '@electron-forge/shared-types';
+import { ForgeArch, ForgeMakeResult } from '@electron-forge/shared-types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PublisherGitHub } from '../src/PublisherGitHub';
@@ -39,7 +39,7 @@ describe('PublisherGitHub', () => {
   // different arches can contain files with the same name
   const makeResultFor = async (
     artifactNames: string | string[],
-    arch = 'x64',
+    arch: ForgeArch = 'x64',
   ): Promise<ForgeMakeResult> => {
     const archDir = path.resolve(tmpDir, arch);
     await fs.mkdir(archDir, { recursive: true });

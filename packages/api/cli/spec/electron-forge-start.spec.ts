@@ -13,7 +13,7 @@ vi.mock(import('@electron-forge/core'), async () => {
   return {
     api: {
       start: vi.fn().mockResolvedValue(mockElectronProcess),
-    },
+    } as unknown as typeof api,
   };
 });
 

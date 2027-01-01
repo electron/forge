@@ -24,6 +24,7 @@
     "lint": "npm run lint:js && npm run lint:markdown && npm run lint:markdown-js && npm run lint:markdown-links",
     "lint:fix": "oxfmt --write . && oxlint --fix",
     "knip": "knip --no-config-hints && knip --production --no-config-hints",
+    "typecheck": "tsc -p tsconfig.test.json",
     "prepack": "yarn build",
     "test": "tsx tools/verdaccio/spawn-verdaccio.ts xvfb-maybe vitest run --project fast --project slow --project slow-verdaccio",
     "test:fast": "xvfb-maybe vitest run --project fast",

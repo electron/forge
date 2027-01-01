@@ -8,7 +8,7 @@ import {
 import { packager } from '@electron/packager';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import make from '../../src/api/make';
+import make, { MakeOptions } from '../../src/api/make';
 import {
   registerForgeConfigForDirectory,
   unregisterForgeConfigForDirectory,
@@ -185,7 +185,7 @@ describe('make', () => {
   });
 
   it('throws if maker cannot be resolved', async () => {
-    const opts = {
+    const opts: MakeOptions = {
       arch: 'x64',
       dir: path.join(fixtureDir, 'app-with-custom-maker-config'),
       platform: 'linux',

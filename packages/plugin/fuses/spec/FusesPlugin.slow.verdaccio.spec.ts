@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { ForgePlatform } from '@electron-forge/shared-types';
 import { spawn } from '@malept/cross-spawn-promise';
 import { afterAll, describe, expect, it } from 'vitest';
 
@@ -44,7 +45,7 @@ describe('FusesPlugin', () => {
           ? [`${appName}.app`, 'Contents']
           : []),
       ),
-      platform: process.platform,
+      platform: process.platform as ForgePlatform,
     });
 
     const args: string[] =

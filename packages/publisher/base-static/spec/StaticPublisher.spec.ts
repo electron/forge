@@ -16,12 +16,13 @@ describe('PublisherStatic', () => {
       const publisher = new PublisherImpl({});
       expect(
         publisher.exposedKeyForArtifact({
-          platform: 'plat',
-          arch: 'arch',
+          platform: 'linux',
+          arch: 'x64',
           keyPrefix: 'stuff',
+          version: '1.0.0',
           path: import.meta.filename,
         }),
-      ).toEqual('stuff/plat/arch/StaticPublisher.spec.ts');
+      ).toEqual('stuff/linux/x64/StaticPublisher.spec.ts');
     });
 
     it('should call the provided method', () => {
@@ -30,9 +31,10 @@ describe('PublisherStatic', () => {
       });
       expect(
         publisher.exposedKeyForArtifact({
-          platform: 'plat',
-          arch: 'arch',
+          platform: 'linux',
+          arch: 'x64',
           keyPrefix: 'stuff',
+          version: '1.0.0',
           path: import.meta.filename,
         }),
       ).toEqual('lololol');

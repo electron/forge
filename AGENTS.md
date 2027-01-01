@@ -26,6 +26,7 @@ yarn lint                 # oxfmt --check, oxlint, markdownlint, lint of code bl
 yarn lint:fix             # oxfmt --write + oxlint --fix
 yarn constraints          # yarn.config.cjs: a dependency must use the same range in every workspace (--fix to apply)
 yarn knip                 # unused files/exports/deps
+yarn typecheck            # type-check the spec files with tsconfig.test.json; run `yarn build` first
 
 yarn test:fast [file] [-t "name"]   # unit tests (*.spec.ts); the full suite takes ~25s
 yarn test:slow [file]               # *.slow.spec.ts: downloads Electron, real packaging/making, 240s timeouts
@@ -40,7 +41,7 @@ yarn test:clear                     # remove temp dirs left behind by tests
 - **Don't run bare `yarn test`.** It includes the `slow-verdaccio` project without starting Verdaccio, so those specs install `@electron-forge/*` from the public registry and test the wrong code.
 - **`test:fast`, `test:slow` and `test:verdaccio` run through `xvfb-maybe`.** On headless Linux without xvfb they exit with "Failed to find xvfb-run in PATH". Call vitest directly instead: `yarn vitest run --project fast <file>`, or `yarn spawn-verdaccio yarn vitest run --project slow-verdaccio <file>`.
 - **Verdaccio specs need more setup.** They publish the current `dist/`, so build first. They also need network access, port 4873 free, `pnpm` on PATH, and npm >= 11.17 for install age-gating.
-- **Specs are not type-checked.** `tsconfig.base.json` excludes `spec/`, and vitest strips types. A green build doesn't prove spec types are right.
+- **Specs are type-checked separately.** `tsconfig.base.json` excludes `spec/` from the build and vitest strips types, so `yarn typecheck` checks them against `tsconfig.test.json`. Other `@electron-forge/*` packages resolve to their `dist/` typings, so build first.
 - **Try a change in a real app:** `yarn build && LINK_FORGE_DEPENDENCIES_ON_INIT=1 node packages/external/create-electron-app/dist/index.js <dir> --package-manager pnpm`. Then check that `<dir>/node_modules/@electron-forge/cli` resolves into this repo.
   - Only pnpm links reliably.
   - With npm, the default when there's no TTY, linking reports success, but the install that follows replaces the links with published packages.
@@ -48,7 +49,7 @@ yarn test:clear                     # remove temp dirs left behind by tests
 - **Debug logging:** `DEBUG=electron-forge:*` traces CLI and core internals.
 - **Parts of `CONTRIBUTING.md` are stale.** Its "Running Forge locally" and test instructions mention `yarn link:prepare`, `yarn build:fast` and `yarn test`, and it says the website docs live in a separate repo. Follow this file instead where they conflict.
 
-The pre-commit hook runs `lint-staged` (oxfmt + oxlint) and `yarn constraints`. CI runs build, then `yarn lint`, `yarn constraints` and `yarn knip`, then the test suites on Windows, macOS and Linux. Changes that only touch `docs/` skip the test jobs.
+The pre-commit hook runs `lint-staged` (oxfmt + oxlint) and `yarn constraints`. CI runs build, then `yarn typecheck`, `yarn lint`, `yarn constraints` and `yarn knip`, then the test suites on Windows, macOS and Linux. Changes that only touch `docs/` skip the test jobs.
 
 ## Architecture
 
