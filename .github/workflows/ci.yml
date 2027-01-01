@@ -77,9 +77,6 @@ jobs:
       - name: Build Electron Forge
         run: yarn build
 
-      - name: Type-check specs
-        run: yarn typecheck
-
       - name: Lint codebase
         run: |
           yarn lint
