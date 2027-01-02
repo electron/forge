@@ -18,9 +18,9 @@ This is Forge 8, and several things differ from Forge 7, which you may know bett
 ## Commands
 
 ```bash
-yarn                      # install; postinstall regenerates the gitignored per-package tsconfig.json files and packages/tsconfig.json
-yarn build                # ~7s; tsc -b packages, then tsc -p tsconfig.test.json type-checks the specs, then tools/test-dist checks that every package's entry point exists and imports
-yarn build:watch
+yarn                      # install; postinstall regenerates the gitignored tsconfig.json files: per package, per spec/ dir, and packages/tsconfig.json
+yarn build                # ~7s; tsc -b packages builds the packages and type-checks the specs, then tools/test-dist checks that every package's entry point exists and imports
+yarn build:watch          # tsc -b packages --watch, specs included
 
 yarn lint                 # oxfmt --check, oxlint, markdownlint, lint of code blocks in markdown, markdown link check
 yarn lint:fix             # oxfmt --write + oxlint --fix
@@ -40,7 +40,7 @@ yarn test:clear                     # remove temp dirs left behind by tests
 - **Don't run bare `yarn test`.** It includes the `slow-verdaccio` project without starting Verdaccio, so those specs install `@electron-forge/*` from the public registry and test the wrong code.
 - **`test:fast`, `test:slow` and `test:verdaccio` run through `xvfb-maybe`.** On headless Linux without xvfb they exit with "Failed to find xvfb-run in PATH". Call vitest directly instead: `yarn vitest run --project fast <file>`, or `yarn spawn-verdaccio yarn vitest run --project slow-verdaccio <file>`.
 - **Verdaccio specs need more setup.** They publish the current `dist/`, so build first. They also need network access, port 4873 free, `pnpm` on PATH, and npm >= 11.17 for install age-gating.
-- **`yarn build` also type-checks specs.** `tsconfig.base.json` excludes `spec/` from the package build and vitest strips types, so `yarn build` runs a second pass against `tsconfig.test.json` after `tsc -b packages`. Other `@electron-forge/*` packages resolve to their `dist/` typings, which is why it runs after the package build. `yarn build:watch` does not check specs.
+- **`yarn build` also type-checks specs.** Vitest strips types, so this is the only check they get. `tsconfig.base.json` excludes `spec/` from the package build, so each `spec/` dir gets its own generated, type-check-only `tsconfig.json`, which editors also pick up. It references its package and the workspace packages the specs import, so those resolve to their build output. Build mode still writes a `.tsbuildinfo` for each, under `node_modules/.cache/forge-spec-tsc/`.
 - **Try a change in a real app:** `yarn build && LINK_FORGE_DEPENDENCIES_ON_INIT=1 node packages/external/create-electron-app/dist/index.js <dir> --package-manager pnpm`. Then check that `<dir>/node_modules/@electron-forge/cli` resolves into this repo.
   - Only pnpm links reliably.
   - With npm, the default when there's no TTY, linking reports success, but the install that follows replaces the links with published packages.
@@ -48,7 +48,7 @@ yarn test:clear                     # remove temp dirs left behind by tests
 - **Debug logging:** `DEBUG=electron-forge:*` traces CLI and core internals.
 - **Parts of `CONTRIBUTING.md` are stale.** Its "Running Forge locally" and test instructions mention `yarn link:prepare`, `yarn build:fast` and `yarn test`, and it says the website docs live in a separate repo. Follow this file instead where they conflict.
 
-The pre-commit hook runs `lint-staged` (oxfmt + oxlint) and `yarn constraints`. CI runs `yarn build` (which includes the spec type-check), then `yarn lint`, `yarn constraints` and `yarn knip`, then the test suites on Windows, macOS and Linux. Changes that only touch `docs/` skip the test jobs.
+The pre-commit hook runs `lint-staged` (oxfmt + oxlint) and `yarn constraints`. CI runs `yarn build` (which type-checks the specs), then `yarn lint`, `yarn constraints` and `yarn knip`, then the test suites on Windows, macOS and Linux. Changes that only touch `docs/` skip the test jobs.
 
 ## Architecture
 
@@ -90,7 +90,7 @@ Tests live in each package's `spec/`, and the filename suffix picks the vitest p
 - **Coupled changes.** A behavior change in a bundler plugin usually also needs updates to the templates' `tmpl/` files (what users actually get) and to `docs/config/plugins/`.
 - **Two sets of docs.** `docs/` is the user-facing docs site. New pages must be registered in `docs/sidebars.ts`. Every page is `.mdx` (MDX syntax: `{/* */}` comments, no HTML comments, escape stray `{` and `<`), and links between pages use the `.mdx` file name. The Docusaurus site in `website/` renders them and fails on broken links and anchors (`cd website && yarn build`, after `yarn tsc -b packages` and a `yarn` in `website/`). `yarn lint` runs markdownlint and the code block lint on the `.mdx` pages but not the link check, which leaves `docs/` to the site build. markdownlint can't read inline `markdownlint-disable` comments in MDX, and a code block that isn't meant to lint gets `@nolint` in its info string. Each package's `README.md` is separate, hand-written, and published to npm.
 - **Dependency install policy.** `.yarnrc.yml` rejects versions published less than 7 days ago (`npmMinimalAgeGate`), except for pre-approved scopes, and disables install scripts, except those allowed in `dependenciesMeta`. CI installs with `--immutable`, so commit `yarn.lock`.
-- **Generated project references.** Each package's `tsconfig.json` is generated from `tsconfig.base.json` and its workspace dependencies by `tools/gen-tsconfigs.ts`, so don't hand-edit it. After adding or removing an `@electron-forge/*` dependency, re-run `yarn`, or `tsc -b` fails.
+- **Generated project references.** Each package's `tsconfig.json` and `spec/tsconfig.json` are generated from `tsconfig.base.json` and its workspace dependencies by `tools/gen-tsconfigs.ts`, so don't hand-edit them. The spec config also references the workspace packages its specs import. After adding or removing an `@electron-forge/*` dependency, re-run `yarn`, or `tsc -b` fails. When a spec starts importing another package, run `yarn tsx tools/gen-tsconfigs.ts`: an install that changes nothing skips postinstall.
 - **Adding a package.**
   1. Put it under an existing `workspaces` glob.
   2. Set its version to the one in `lerna.json`, and depend on sibling packages with `workspace:*`.
