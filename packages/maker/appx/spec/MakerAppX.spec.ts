@@ -46,17 +46,20 @@ vi.mock(import('node:fs/promises'), async (importOriginal) => {
       ...mod.default,
       mkdtemp: vi.fn().mockResolvedValue('/tmp/appx-maker-mock'),
       mkdir: vi.fn(),
-      readdir: vi.fn(((dir, options) =>
-        isUnderWindowsKitRoot(String(dir))
+      // `vi.fn()` only keeps the last overload of an overloaded function, so
+      // forward the arguments as-is and cast the mock back to `readdir`.
+      readdir: vi.fn((...args: Parameters<typeof mod.default.readdir>) =>
+        isUnderWindowsKitRoot(String(args[0]))
           ? Promise.reject(
               Object.assign(
                 new Error(
-                  `ENOENT: no such file or directory, scandir '${dir}'`,
+                  `ENOENT: no such file or directory, scandir '${args[0]}'`,
                 ),
                 { code: 'ENOENT' },
               ),
             )
-          : mod.default.readdir(dir, options)) as typeof mod.default.readdir),
+          : mod.default.readdir(...args),
+      ) as unknown as typeof mod.default.readdir,
       rm: vi.fn(),
     },
   };

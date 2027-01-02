@@ -225,7 +225,7 @@ describe('start', () => {
 
       // The App tab is reading the streams, so nothing is forwarded to stdout
       // (which only sees listr's own task output).
-      child.stdout!.write('from the app\n');
+      (child.stdout as PassThrough).write('from the app\n');
       await new Promise((resolve) => setImmediate(resolve));
       expect(write.mock.calls.map(([chunk]) => String(chunk))).not.toContain(
         'from the app\n',
@@ -283,14 +283,14 @@ describe('start', () => {
       // first.
       const sigint: (() => void)[] = [];
       vi.mocked(process.on).mockImplementation(((event, listener) => {
-        if (event === 'SIGINT') sigint.push(listener);
+        if (event === 'SIGINT') sigint.push(listener as () => void);
         return process;
       }) as typeof process.on);
       vi.mocked(process.prependListener).mockImplementation(((
         event,
         listener,
       ) => {
-        if (event === 'SIGINT') sigint.unshift(listener);
+        if (event === 'SIGINT') sigint.unshift(listener as () => void);
         return process;
       }) as typeof process.prependListener);
 

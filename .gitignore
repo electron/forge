@@ -9,6 +9,7 @@ node_modules
 lerna-debug.log
 yarn-error.log
 packages/**/.npmignore
+/tsconfig.json
 packages/**/tsconfig.json
 !packages/template/*/tmpl/tsconfig.json
 packages/**/tslint.json

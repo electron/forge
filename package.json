@@ -13,9 +13,9 @@
     "minimatch@7.4.6": "^7.4.8"
   },
   "scripts": {
-    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && node -e \"fs.rmSync('packages/tsconfig.json', { force: true })\" && lerna exec -- \"node -e \\\"fs.rmSync('dist', { recursive: true, force: true })\\\" && node -e \\\"fs.rmSync('tsconfig.tsbuildinfo', { recursive: true, force: true })\\\" && node -e \\\"fs.rmSync('tsconfig.json', { force: true })\\\"\"",
-    "build": "tsc -b packages && tsx tools/test-dist",
-    "build:watch": "tsc -b packages --watch",
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && node -e \"fs.rmSync('tsconfig.json', { force: true })\" && node -e \"fs.rmSync('packages/tsconfig.json', { force: true })\" && node -e \"fs.rmSync('node_modules/.cache/forge-spec-tsc', { recursive: true, force: true })\" && lerna exec -- \"node -e \\\"fs.rmSync('dist', { recursive: true, force: true })\\\" && node -e \\\"fs.rmSync('tsconfig.tsbuildinfo', { recursive: true, force: true })\\\" && node -e \\\"fs.rmSync('tsconfig.json', { force: true })\\\" && node -e \\\"fs.rmSync('spec/tsconfig.json', { force: true })\\\"\"",
+    "build": "tsc -b && tsx tools/test-dist",
+    "build:watch": "tsc -b --watch",
     "lerna:version": "./tools/version.sh",
     "lint:js": "oxfmt --check . && oxlint",
     "lint:markdown": "markdownlint-cli2 \"**/*.{md,mdx}\"",

@@ -2,7 +2,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { ResolvedForgeConfig } from '@electron-forge/shared-types';
+import {
+  ForgeArch,
+  ForgePlatform,
+  ResolvedForgeConfig,
+} from '@electron-forge/shared-types';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { LocalElectronPlugin } from '../src/LocalElectronPlugin';
@@ -81,8 +85,8 @@ describe('LocalElectronPlugin', () => {
           {} as ResolvedForgeConfig,
           tmpDir,
           'null',
-          process.platform,
-          process.arch,
+          process.platform as ForgePlatform,
+          process.arch as ForgeArch,
         );
 
         expect(fs.existsSync(tmpDir)).toEqual(true);
@@ -94,7 +98,13 @@ describe('LocalElectronPlugin', () => {
         const fn = p.getHooks().packageAfterExtract!;
 
         await expect(
-          fn({} as ResolvedForgeConfig, tmpDir, 'null', 'bad', process.arch),
+          fn(
+            {} as ResolvedForgeConfig,
+            tmpDir,
+            'null',
+            'bad' as ForgePlatform,
+            process.arch as ForgeArch,
+          ),
         ).rejects.toThrow(
           `Can not use local Electron version, required platform "bad" but local platform is "${process.platform}"`,
         );
@@ -109,8 +119,8 @@ describe('LocalElectronPlugin', () => {
             {} as ResolvedForgeConfig,
             tmpDir,
             'null',
-            process.platform,
-            'bad',
+            process.platform as ForgePlatform,
+            'bad' as ForgeArch,
           ),
         ).rejects.toThrow(
           `Can not use local Electron version, required arch "bad" but local arch is "${process.arch}"`,
@@ -133,8 +143,8 @@ describe('LocalElectronPlugin', () => {
           {} as ResolvedForgeConfig,
           tmpDir,
           'null',
-          process.platform,
-          process.arch,
+          process.platform as ForgePlatform,
+          process.arch as ForgeArch,
         );
 
         expect(fs.existsSync(path.resolve(tmpDir, 'touch'))).toEqual(false);
