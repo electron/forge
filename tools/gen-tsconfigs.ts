@@ -1,35 +1,13 @@
 import { existsSync, promises as fs } from 'node:fs';
 import * as path from 'node:path';
 
-import { getPackageInfo, type Package } from './utils';
+import { getPackageInfo } from './utils';
 
 /**
  * Filters out non-unique items in an array.
  */
 function filterDupes<T>(arr: readonly T[]): T[] {
   return Array.from(new Set(arr));
-}
-
-const SPEC_SOURCE_EXT = /\.(?:[cm]?ts|tsx)$/;
-// Module specifiers in `from '…'`, `import '…'`, `import('…')`,
-// `require('…')` and `vi.mock('…')`.
-const SPECIFIER_RE = /\b(?:from|import|require|mock)\s*\(?\s*['"]([^'"]+)['"]/g;
-
-/**
- * Lists the TypeScript files under a spec dir, skipping fixture node_modules.
- */
-async function listSpecSources(dir: string): Promise<string[]> {
-  const entries = await fs.readdir(dir, { withFileTypes: true });
-  const nested = await Promise.all(
-    entries.map(async (entry) => {
-      const entryPath = path.join(dir, entry.name);
-      if (entry.isDirectory()) {
-        return entry.name === 'node_modules' ? [] : listSpecSources(entryPath);
-      }
-      return SPEC_SOURCE_EXT.test(entry.name) ? [entryPath] : [];
-    }),
-  );
-  return nested.flat();
 }
 
 (async () => {
@@ -44,27 +22,42 @@ async function listSpecSources(dir: string): Promise<string[]> {
   const PACKAGES_DIR = path.resolve(ROOT_DIR, 'packages');
 
   // Packages with a spec/ dir get a spec/tsconfig.json too, so specs are
-  // type-checked by `tsc -b packages` and editors pick up the right options.
-  const specPackages = packages.filter((pkg) =>
-    existsSync(path.join(pkg.path, 'spec')),
-  );
+  // type-checked by `yarn build` and editors pick up the right options.
+  const specDirs = packages
+    .map((pkg) => path.join(pkg.path, 'spec'))
+    .filter((specDir) => existsSync(specDir));
 
-  // Generate a root tsconfig.json for project references. The spec projects
-  // come last: they read other packages' build output.
-  const rootPackagesConfig = {
+  // packages/tsconfig.json builds the packages. The spec projects reference
+  // it as a whole, so it can't reference them back; the root tsconfig.json
+  // builds both.
+  const solution = (dir: string, projectPaths: string[]) => ({
     files: [],
-    references: [
-      ...packages.map((pkg) => pkg.path),
-      ...specPackages.map((pkg) => path.join(pkg.path, 'spec')),
-    ].map((projectPath) => ({
-      path: path.relative(PACKAGES_DIR, projectPath),
+    references: projectPaths.map((projectPath) => ({
+      path: path.relative(dir, projectPath),
     })),
-  };
+  });
 
-  fs.writeFile(
-    path.resolve(import.meta.dirname, '../packages/tsconfig.json'),
-    JSON.stringify(rootPackagesConfig, null, 2),
-  );
+  await Promise.all([
+    fs.writeFile(
+      path.join(PACKAGES_DIR, 'tsconfig.json'),
+      JSON.stringify(
+        {
+          // A referenced project must be composite, even one with no files.
+          compilerOptions: { composite: true },
+          ...solution(
+            PACKAGES_DIR,
+            packages.map((pkg) => pkg.path),
+          ),
+        },
+        null,
+        2,
+      ),
+    ),
+    fs.writeFile(
+      path.join(ROOT_DIR, 'tsconfig.json'),
+      JSON.stringify(solution(ROOT_DIR, [PACKAGES_DIR, ...specDirs]), null, 2),
+    ),
+  ]);
 
   // Do each package in parallel
   await Promise.all(
@@ -90,10 +83,9 @@ async function listSpecSources(dir: string): Promise<string[]> {
       );
 
       // Map each package this package references to a typescript project reference
-      const tsRefs = (fromDir: string, refPkgs: Package[]) =>
-        refPkgs.map((depPkg) => ({
-          path: path.relative(fromDir, depPkg.path),
-        }));
+      const tsRefs = refs.map((depPkg) => ({
+        path: path.relative(pkg.path, depPkg.path),
+      }));
       const typeRoots = (fromDir: string) => [
         path.relative(fromDir, path.resolve(ROOT_DIR, 'typings')),
         path.relative(
@@ -109,7 +101,7 @@ async function listSpecSources(dir: string): Promise<string[]> {
           ...BASE_TS_CONFIG.compilerOptions,
           typeRoots: typeRoots(pkg.path),
         },
-        references: tsRefs(pkg.path, refs),
+        references: tsRefs,
       };
 
       // Write the typescript config to the package dir
@@ -120,30 +112,8 @@ async function listSpecSources(dir: string): Promise<string[]> {
         ),
       ];
 
-      if (specPackages.includes(pkg)) {
-        const specDir = path.join(pkg.path, 'spec');
-        // Specs also import other workspace packages, by name or through a
-        // relative path into their src/. Reference those too, so build mode
-        // orders them first and maps their sources to build output.
-        const specRefs: Package[] = [];
-        for (const file of await listSpecSources(specDir)) {
-          const source = await fs.readFile(file, 'utf-8');
-          for (const [, specifier] of source.matchAll(SPECIFIER_RE)) {
-            const target = specifier.startsWith('.')
-              ? packages.find((p) =>
-                  path
-                    .resolve(path.dirname(file), specifier)
-                    .startsWith(p.path + path.sep),
-                )
-              : packages.find(
-                  (p) =>
-                    specifier === p.name || specifier.startsWith(`${p.name}/`),
-                );
-            if (target !== undefined && target !== pkg) {
-              specRefs.push(target);
-            }
-          }
-        }
+      const specDir = path.join(pkg.path, 'spec');
+      if (specDirs.includes(specDir)) {
         const { exclude: _exclude, ...baseWithoutExclude } = BASE_TS_CONFIG;
         const specTsConfig = {
           ...baseWithoutExclude,
@@ -173,12 +143,11 @@ async function listSpecSources(dir: string): Promise<string[]> {
           // Package-root declaration files, such as the vite plugin's
           // forge-vite-env.d.ts, aren't part of the package's src/ project.
           include: ['**/*', '../*.d.ts'],
-          // Referencing the package makes ../src imports resolve to its build
-          // output instead of re-checking src/ with the spec options.
-          references: [
-            { path: '..' },
-            ...tsRefs(specDir, filterDupes([...refs, ...specRefs])),
-          ],
+          // Specs import their own package's ../src, other packages' src/
+          // by relative path, and other packages by name. Referencing every
+          // package makes all of those resolve to build output instead of
+          // re-checking src/ with the spec options.
+          references: [{ path: path.relative(specDir, PACKAGES_DIR) }],
         };
         writes.push(
           fs.writeFile(
